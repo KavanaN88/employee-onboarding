@@ -30,6 +30,8 @@ import {
 } from "recharts";
 import { api, User } from "../api";
 import { useLoad, Skeleton } from "./Basic";
+import { TwinSelfAssessment } from "./twin/TwinSelfAssessment";
+import { TwinAnalysisReport } from "./twin/TwinAnalysisReport";
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -922,6 +924,7 @@ function categoryIcon(cat: string): React.ReactNode {
 
 export function Twin({ user }: { user: User }) {
   const [selectedUid, setSelectedUid] = useState<number | null>(null);
+  const [twinTab, setTwinTab] = useState<'overview' | 'self-assessment' | 'analysis'>('overview');
 
   const isManager = user.role === "manager" || user.role === "hr";
   const twinPath = isManager && selectedUid ? `/twin/${selectedUid}` : "/twin/me";
@@ -992,10 +995,45 @@ export function Twin({ user }: { user: User }) {
         <p style={{ color: "#F43F5E", fontSize: "0.875rem" }}>{twinErr}</p>
       )}
 
+      {/* Twin sub-tabs */}
+      <div style={{ display: 'flex', gap: '0.35rem', borderBottom: '1px solid #263B5B', paddingBottom: '0' }}>
+        {(['overview', 'self-assessment', 'analysis'] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setTwinTab(tab)}
+            style={{
+              padding: '0.45rem 1rem',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              border: 'none',
+              borderRadius: '7px 7px 0 0',
+              background: twinTab === tab ? '#142440' : 'transparent',
+              color: twinTab === tab ? '#F8FAFC' : '#A8B5CA',
+              borderBottom: twinTab === tab ? '2px solid #4169F5' : '2px solid transparent',
+              transition: 'all 0.15s',
+              textTransform: 'capitalize',
+            }}
+          >
+            {tab === 'overview' ? 'Overview' : tab === 'self-assessment' ? 'Self Assessment' : 'Twin Analysis'}
+          </button>
+        ))}
+      </div>
+
+      {twinTab === 'self-assessment' && (
+        <TwinSelfAssessment onAnalysisComplete={() => setTwinTab('analysis')} />
+      )}
+
+      {twinTab === 'analysis' && (
+        <TwinAnalysisReport onGoToAssessment={() => setTwinTab('self-assessment')} />
+      )}
+
+      {twinTab === 'overview' && (
+      <>
+
       {/* Readiness header */}
       {skills.length > 0 && (
         <div style={{ ...CARD_STYLE, display: "flex", alignItems: "center", gap: "2rem", flexWrap: "wrap" }}>
-          {/* Readiness circle */}
           <div style={{ position: "relative", width: 100, height: 100, flexShrink: 0 }}>
             <svg width="100" height="100" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" fill="none" stroke="#263B5B" strokeWidth="8" />
@@ -1264,6 +1302,8 @@ export function Twin({ user }: { user: User }) {
           </div>
         </div>
       </div>
+      </>
+      )}
     </motion.div>
   );
 }

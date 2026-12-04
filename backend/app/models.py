@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey, JSON, Date
+from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, JSON, Date
 from .db import Base
 now = datetime.utcnow
 def pk(): return Column(Integer, primary_key=True)
@@ -65,3 +65,55 @@ class JobOpening(Base):
     description = Column(Text); skills = Column(JSON); experience = Column(String(80))
     employment_type = Column(String(40), default="Full-time"); location = Column(String(100))
     is_active = Column(Boolean, default=True); created_at = Column(DateTime, default=now)
+
+class ShadowProject(Base):
+    __tablename__ = "shadow_projects"
+    id = Column(Integer, primary_key=True)
+    title = Column(String, nullable=False)
+    description = Column(Text)
+    tech_stack = Column(JSON, default=[])
+    difficulty = Column(String, default="medium")  # easy/medium/hard
+    estimated_hours = Column(Integer, default=8)
+    role_relevance = Column(JSON, default=[])
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class ShadowTimelineStep(Base):
+    __tablename__ = "shadow_timeline_steps"
+    id = Column(Integer, primary_key=True)
+    assignment_id = Column(Integer, ForeignKey("shadow_assignments.id"))
+    step_title = Column(String)
+    description = Column(Text)
+    estimated_hours = Column(Float, default=2.0)
+    day_number = Column(Integer, default=1)
+    completed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class TwinSelfAssessment(Base):
+    __tablename__ = "twin_self_assessments"
+    id = Column(Integer, primary_key=True)
+    employee_id = Column(Integer, ForeignKey("users.id"))
+    skills = Column(JSON, default=[])  # [{skill_name, category, self_rating 1-5}]
+    submitted_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+
+class TwinVerifiedSkill(Base):
+    __tablename__ = "twin_verified_skills"
+    id = Column(Integer, primary_key=True)
+    employee_id = Column(Integer, ForeignKey("users.id"))
+    skills = Column(JSON, default=[])  # [{skill_name, category, verified_rating 1-5, evidence}]
+    generated_at = Column(DateTime, default=datetime.utcnow)
+
+class TwinAnalysis(Base):
+    __tablename__ = "twin_analyses"
+    id = Column(Integer, primary_key=True)
+    employee_id = Column(Integer, ForeignKey("users.id"))
+    self_assessment_id = Column(Integer, ForeignKey("twin_self_assessments.id"), nullable=True)
+    match_score = Column(Float, default=0.0)
+    overestimated_skills = Column(JSON, default=[])
+    underestimated_skills = Column(JSON, default=[])
+    accurate_skills = Column(JSON, default=[])
+    readiness_score = Column(Float, default=0.0)
+    ai_summary = Column(Text, default="")
+    recommended_paths = Column(JSON, default=[])
+    analyzed_at = Column(DateTime, default=datetime.utcnow)

@@ -47,3 +47,14 @@ export async function submitContact(payload: {
     throw new Error((data as any).detail ?? "Submission failed");
   }
 }
+
+export const identifyEmployee = (employeeId: string) =>
+  api<any>('/shadow/identify', { method: 'POST', body: { employee_id: employeeId } });
+export const aiAssignProject = () =>
+  api<any>('/shadow/ai-assign-project', { method: 'POST' });
+export const getMyTimeline = () => api<any>('/shadow/my-timeline');
+export const submitSelfAssessment = (skills: any[]) =>
+  api<any>('/twin/self-assessment', { method: 'POST', body: { skills } });
+export const getSelfAssessment = () => api<any>('/twin/self-assessment');
+export const runTwinAnalysis = () => api<any>('/twin/analyze', { method: 'POST' });
+export const getTwinAnalysis = () => api<any>('/twin/analysis');

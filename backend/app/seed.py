@@ -72,6 +72,7 @@ def run():
     db.add(m.Notification(user_id=dev.id, title="Welcome to Nimbus Dynamics", body="Start with your onboarding checklist.")); db.commit()
     seed_jobs(db)
     seed_shadow(db)
+    seed_twin_data(db)
     db.close()
     print("Seeded. Logins: hr@demo.io / manager@demo.io / dev@demo.io  password Demo@1234")
 
@@ -528,4 +529,128 @@ for s in selectors:
         db.add(progress2)
 
         db.commit()
+
+def seed_twin_data(db):
+    """Seed sample ShadowProject entries and twin data."""
+    # 1. Seed shadow projects if empty
+    if db.query(m.ShadowProject).count() == 0:
+        projects = [
+            m.ShadowProject(
+                title="Full-Stack Feature Development",
+                description="Build a user authentication feature with login, registration, and JWT token management. Covers backend API and frontend integration.",
+                tech_stack=["Python", "FastAPI", "React", "TypeScript", "PostgreSQL"],
+                difficulty="medium",
+                estimated_hours=16,
+                role_relevance=["employee", "manager"],
+                is_active=True,
+            ),
+            m.ShadowProject(
+                title="REST API Design & Implementation",
+                description="Design and implement a RESTful API for a task management system with CRUD operations, authentication, and pagination.",
+                tech_stack=["Python", "FastAPI", "PostgreSQL", "SQLAlchemy"],
+                difficulty="easy",
+                estimated_hours=8,
+                role_relevance=["employee"],
+                is_active=True,
+            ),
+            m.ShadowProject(
+                title="Frontend Dashboard",
+                description="Build a real-time analytics dashboard with charts, filters, and responsive design following the company design system.",
+                tech_stack=["React", "TypeScript", "Recharts", "Tailwind CSS"],
+                difficulty="medium",
+                estimated_hours=12,
+                role_relevance=["employee"],
+                is_active=True,
+            ),
+        ]
+        db.add_all(projects)
+        db.flush()
+
+    # 2. Create TwinSelfAssessment for dev@demo.io
+    dev_user = db.query(m.User).filter_by(email="dev@demo.io").first()
+    if not dev_user:
+        dev_user = db.query(m.User).first()
+
+    if dev_user and db.query(m.TwinSelfAssessment).filter_by(employee_id=dev_user.id).count() == 0:
+        sample_skills = [
+            {"skill_name": "React", "category": "Frontend", "self_rating": 4},
+            {"skill_name": "TypeScript", "category": "Frontend", "self_rating": 3},
+            {"skill_name": "JavaScript", "category": "Frontend", "self_rating": 4},
+            {"skill_name": "Python", "category": "Backend", "self_rating": 4},
+            {"skill_name": "FastAPI", "category": "Backend", "self_rating": 3},
+            {"skill_name": "REST APIs", "category": "Backend", "self_rating": 4},
+            {"skill_name": "PostgreSQL", "category": "Database", "self_rating": 3},
+            {"skill_name": "SQL", "category": "Database", "self_rating": 4},
+            {"skill_name": "Git", "category": "DevOps", "self_rating": 4},
+            {"skill_name": "Docker", "category": "DevOps", "self_rating": 2},
+            {"skill_name": "Problem Solving", "category": "Soft Skills", "self_rating": 4},
+            {"skill_name": "Communication", "category": "Soft Skills", "self_rating": 3},
+        ]
+        assessment = m.TwinSelfAssessment(
+            employee_id=dev_user.id,
+            skills=sample_skills,
+        )
+        db.add(assessment)
+        db.flush()
+
+        # 3. Create sample TwinVerifiedSkill
+        verified_skills = [
+            {"skill_name": "React", "category": "Frontend", "self_rating": 4, "verified_rating": 4, "evidence": "Demonstrated via frontend tasks"},
+            {"skill_name": "TypeScript", "category": "Frontend", "self_rating": 3, "verified_rating": 2, "evidence": "Type errors observed in submission"},
+            {"skill_name": "JavaScript", "category": "Frontend", "self_rating": 4, "verified_rating": 4, "evidence": "Strong core JS skills"},
+            {"skill_name": "Python", "category": "Backend", "self_rating": 4, "verified_rating": 5, "evidence": "Excellent algorithmic solutions"},
+            {"skill_name": "FastAPI", "category": "Backend", "self_rating": 3, "verified_rating": 3, "evidence": "Adequate API design"},
+            {"skill_name": "REST APIs", "category": "Backend", "self_rating": 4, "verified_rating": 4, "evidence": "Good REST principles"},
+            {"skill_name": "PostgreSQL", "category": "Database", "self_rating": 3, "verified_rating": 3, "evidence": "Basic query skills demonstrated"},
+            {"skill_name": "SQL", "category": "Database", "self_rating": 4, "verified_rating": 4, "evidence": "Solid SQL fundamentals"},
+            {"skill_name": "Git", "category": "DevOps", "self_rating": 4, "verified_rating": 4, "evidence": "Good version control practices"},
+            {"skill_name": "Docker", "category": "DevOps", "self_rating": 2, "verified_rating": 1, "evidence": "Limited container knowledge"},
+            {"skill_name": "Problem Solving", "category": "Soft Skills", "self_rating": 4, "verified_rating": 5, "evidence": "Impressive algorithmic thinking"},
+            {"skill_name": "Communication", "category": "Soft Skills", "self_rating": 3, "verified_rating": 3, "evidence": "Clear written explanations"},
+        ]
+        verified_record = m.TwinVerifiedSkill(
+            employee_id=dev_user.id,
+            skills=verified_skills,
+        )
+        db.add(verified_record)
+        db.flush()
+
+        # 4. Create sample TwinAnalysis
+        accurate = [s for s in verified_skills if abs(s["verified_rating"] - s["self_rating"]) <= 0.5]
+        overestimated = [
+            {**s, "gap": s["verified_rating"] - s["self_rating"]}
+            for s in verified_skills if s["verified_rating"] - s["self_rating"] < -0.5
+        ]
+        underestimated = [
+            {**s, "gap": s["verified_rating"] - s["self_rating"]}
+            for s in verified_skills if s["verified_rating"] - s["self_rating"] > 0.5
+        ]
+        total = len(verified_skills)
+        match_score = round(len(accurate) / total * 100, 1) if total > 0 else 0
+        readiness_score = round(
+            sum(s["verified_rating"] for s in verified_skills) / (total * 5) * 100, 1
+        ) if total > 0 else 0
+
+        analysis = m.TwinAnalysis(
+            employee_id=dev_user.id,
+            self_assessment_id=assessment.id,
+            match_score=match_score,
+            overestimated_skills=overestimated,
+            underestimated_skills=underestimated,
+            accurate_skills=accurate,
+            readiness_score=readiness_score,
+            ai_summary=(
+                f"Your skills assessment shows {match_score:.0f}% accuracy. "
+                f"You have strong Python and Problem Solving abilities that exceed your self-assessment. "
+                f"Focus on improving Docker and TypeScript skills to close identified gaps."
+            ),
+            recommended_paths=[
+                {"skill": "Docker", "resource": "Practice Docker with hands-on projects", "priority": "high"},
+                {"skill": "TypeScript", "resource": "Build a typed React application from scratch", "priority": "high"},
+            ],
+        )
+        db.add(analysis)
+
+    db.commit()
+
 if __name__ == "__main__": run()

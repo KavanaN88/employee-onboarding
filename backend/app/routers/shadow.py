@@ -666,6 +666,233 @@ def _fallback_hint(task_type: str, question: str) -> str:
     return hints.get(task_type, hints["code_implement"])
 
 
+# ─── New onboarding endpoints ──────────────────────────────────────────────
+
+@router.post("/identify")
+def identify_employee(
+    body: Dict[str, Any],
+    db: Session = Depends(get_db),
+    user: m.User = Depends(current_user),
+):
+    """Identify employee by employee_id (treated as email or employee_code)."""
+    identifier = body.get("employee_id", "")
+    target = db.query(m.User).filter(m.User.email == identifier).first()
+    if not target:
+        target = db.query(m.User).filter(m.User.employee_code == identifier).first()
+    if not target:
+        target = user
+
+    skills = db.query(m.SkillProfile).filter_by(user_id=target.id).all()
+    skills_summary = [{"skill": s.skill, "level": s.level} for s in skills]
+
+    return {
+        "id": target.id,
+        "name": target.name,
+        "email": target.email,
+        "role": target.role,
+        "employee_code": target.employee_code,
+        "skills_summary": skills_summary,
+    }
+
+
+@router.post("/ai-assign-project")
+def ai_assign_project(
+    db: Session = Depends(get_db),
+    user: m.User = Depends(current_user),
+):
+    """AI assigns a shadow project and generates a timeline for the current user."""
+    import json as _json
+
+    project = db.query(m.ShadowProject).filter_by(is_active=True).first()
+    if not project:
+        project = m.ShadowProject(
+            title="Full-Stack Feature Development",
+            description="Build a user authentication feature with login, registration, and JWT token management. This project covers both backend API development and frontend integration.",
+            tech_stack=["Python", "FastAPI", "React", "TypeScript", "PostgreSQL"],
+            difficulty="medium",
+            estimated_hours=16,
+            role_relevance=["employee", "manager"],
+            is_active=True,
+        )
+        db.add(project)
+        db.flush()
+
+    sim = db.query(sm.ShadowSimulation).filter_by(is_active=True).first()
+    if not sim:
+        raise HTTPException(400, "No active simulations found. Please contact HR.")
+
+    assignment = sm.ShadowAssignment(
+        simulation_id=sim.id,
+        employee_id=user.id,
+        assigned_by=user.id,
+        status="not_started",
+    )
+    db.add(assignment)
+    db.flush()
+
+    default_steps = [
+        {"step_title": "Environment Setup & Project Briefing", "description": "Set up your local development environment, read the project specification, and understand the requirements.", "estimated_hours": 2.0, "day_number": 1},
+        {"step_title": "Core Implementation", "description": "Implement the main feature logic including backend API endpoints and data models.", "estimated_hours": 6.0, "day_number": 2},
+        {"step_title": "Frontend Integration & Testing", "description": "Connect frontend components to the backend API, write unit tests, and perform integration testing.", "estimated_hours": 5.0, "day_number": 3},
+        {"step_title": "Code Review & Documentation", "description": "Review your code for quality, write documentation, and prepare a summary of your implementation decisions.", "estimated_hours": 3.0, "day_number": 4},
+    ]
+
+    gemini_key = os.getenv("GEMINI_API_KEY", "")
+    if gemini_key:
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=gemini_key)
+            model_g = genai.GenerativeModel("gemini-1.5-flash")
+            prompt = f"""Generate a 4-day learning timeline for a new employee working on this project:
+Project: {project.title}
+Description: {project.description}
+Tech Stack: {project.tech_stack}
+Difficulty: {project.difficulty}
+Total Hours: {project.estimated_hours}
+
+Return JSON array with exactly 4 items:
+[{{"step_title": "", "description": "", "estimated_hours": 0.0, "day_number": 1}}]
+Make each step practical and actionable."""
+            response = model_g.generate_content(prompt)
+            text = response.text.strip()
+            if "```json" in text:
+                text = text.split("```json")[1].split("```")[0].strip()
+            elif "```" in text:
+                text = text.split("```")[1].split("```")[0].strip()
+            parsed = _json.loads(text)
+            if isinstance(parsed, list) and len(parsed) >= 2:
+                default_steps = parsed[:4]
+        except Exception:
+            pass
+
+    timeline_steps = []
+    for step_data in default_steps:
+        step = m.ShadowTimelineStep(
+            assignment_id=assignment.id,
+            step_title=step_data.get("step_title", "Step"),
+            description=step_data.get("description", ""),
+            estimated_hours=float(step_data.get("estimated_hours", 2.0)),
+            day_number=int(step_data.get("day_number", 1)),
+        )
+        db.add(step)
+        timeline_steps.append(step)
+
+    db.commit()
+    for step in timeline_steps:
+        db.refresh(step)
+    db.refresh(assignment)
+
+    return {
+        "assignment": {
+            "id": assignment.id,
+            "status": assignment.status,
+            "assigned_at": assignment.assigned_at,
+        },
+        "project": {
+            "id": project.id,
+            "title": project.title,
+            "description": project.description,
+            "tech_stack": project.tech_stack,
+            "difficulty": project.difficulty,
+            "estimated_hours": project.estimated_hours,
+        },
+        "timeline_steps": [
+            {
+                "id": s.id,
+                "step_title": s.step_title,
+                "description": s.description,
+                "estimated_hours": s.estimated_hours,
+                "day_number": s.day_number,
+                "completed_at": s.completed_at,
+            }
+            for s in timeline_steps
+        ],
+    }
+
+
+@router.get("/my-timeline")
+def get_my_timeline(
+    db: Session = Depends(get_db),
+    user: m.User = Depends(current_user),
+):
+    """Get the current user's latest assignment with all timeline steps."""
+    assignment = (
+        db.query(sm.ShadowAssignment)
+        .filter_by(employee_id=user.id)
+        .order_by(sm.ShadowAssignment.assigned_at.desc())
+        .first()
+    )
+    if not assignment:
+        return {"assignment": None, "timeline_steps": [], "project": None}
+
+    steps = (
+        db.query(m.ShadowTimelineStep)
+        .filter_by(assignment_id=assignment.id)
+        .order_by(m.ShadowTimelineStep.day_number)
+        .all()
+    )
+
+    sim = db.get(sm.ShadowSimulation, assignment.simulation_id)
+
+    return {
+        "assignment": {
+            "id": assignment.id,
+            "status": assignment.status,
+            "assigned_at": assignment.assigned_at,
+            "started_at": assignment.started_at,
+            "completed_at": assignment.completed_at,
+        },
+        "project": {
+            "title": sim.title if sim else "Project",
+            "description": sim.description if sim else "",
+            "technologies": sim.technologies if sim else [],
+        },
+        "timeline_steps": [
+            {
+                "id": s.id,
+                "step_title": s.step_title,
+                "description": s.description,
+                "estimated_hours": s.estimated_hours,
+                "day_number": s.day_number,
+                "completed_at": s.completed_at,
+            }
+            for s in steps
+        ],
+    }
+
+
+@router.post("/timeline/{assignment_id}/complete-step/{step_id}")
+def complete_timeline_step(
+    assignment_id: int,
+    step_id: int,
+    db: Session = Depends(get_db),
+    user: m.User = Depends(current_user),
+):
+    """Mark a timeline step as completed."""
+    assignment = db.get(sm.ShadowAssignment, assignment_id)
+    if not assignment:
+        raise HTTPException(404, "Assignment not found")
+    if assignment.employee_id != user.id:
+        raise HTTPException(403, "Access denied")
+
+    step = db.get(m.ShadowTimelineStep, step_id)
+    if not step or step.assignment_id != assignment_id:
+        raise HTTPException(404, "Timeline step not found")
+
+    step.completed_at = datetime.utcnow()
+    db.commit()
+    db.refresh(step)
+
+    return {
+        "id": step.id,
+        "step_title": step.step_title,
+        "description": step.description,
+        "estimated_hours": step.estimated_hours,
+        "day_number": step.day_number,
+        "completed_at": step.completed_at,
+    }
+
+
 def _generate_ai_feedback(
     task: sm.ShadowTask,
     code: str,

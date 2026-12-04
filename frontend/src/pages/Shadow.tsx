@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Eye, Loader2, Bot, Lightbulb, CheckCircle, XCircle,
-  FlaskConical, ChevronDown, ChevronRight, Play, Send,
+  FlaskConical, ChevronDown, ChevronRight, Play, Send, Sparkles,
 } from "lucide-react";
 import { api } from "../api";
 import { ShadowDashboard } from "./shadow/ShadowDashboard";
 import { SimulationWorkspace } from "./shadow/SimulationWorkspace";
 import { SimulationReport } from "./shadow/SimulationReport";
 import { AdminShadow } from "./shadow/AdminShadow";
+import { ShadowOnboarding } from "./shadow/ShadowOnboarding";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -154,7 +155,7 @@ interface ShadowProps {
   user?: { id: number; name: string; role: string };
 }
 
-type ShadowTab = 'challenges' | 'my-simulations' | 'workspace' | 'report' | 'admin';
+type ShadowTab = 'challenges' | 'my-simulations' | 'workspace' | 'report' | 'admin' | 'onboarding';
 
 export function Shadow({ user: _user }: ShadowProps) {
   // Shadow Mode tab navigation
@@ -310,6 +311,7 @@ export function Shadow({ user: _user }: ShadowProps) {
   type TabDef = { key: ShadowTab; label: string; show: boolean };
   const shadowTabs: TabDef[] = [
     { key: 'my-simulations', label: '🎯 My Simulations', show: true },
+    { key: 'onboarding', label: '✨ AI Onboarding', show: true },
     { key: 'workspace', label: '💻 Workspace', show: activeAssignmentId !== null },
     { key: 'report', label: '📄 Report', show: activeAssignmentId !== null },
     { key: 'challenges', label: '⚡ Legacy Challenges', show: true },
@@ -372,6 +374,12 @@ export function Shadow({ user: _user }: ShadowProps) {
       {activeTab === 'admin' && _user?.role === 'hr' && (
         <div style={{ flex: 1, overflow: 'hidden' }}>
           <AdminShadow user={_user} />
+        </div>
+      )}
+
+      {activeTab === 'onboarding' && (
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          <ShadowOnboarding />
         </div>
       )}
 
