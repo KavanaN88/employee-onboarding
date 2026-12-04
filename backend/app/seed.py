@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 from .db import SessionLocal, engine, Base
 from . import models as m
+from . import shadow_models as sm
 from .security import hash_pw
 
 def seed_jobs(db):
@@ -70,6 +71,461 @@ def run():
     db.add_all([m.OrgIssue(title="Leave approval steps conflict between Handbook and HR memo", evidence="Two documents name different approvers", severity="high", process="Leave"), m.OrgIssue(title="Docker setup guide is outdated", evidence="Referenced in 4 employee questions", severity="medium", process="Onboarding")])
     db.add(m.Notification(user_id=dev.id, title="Welcome to Nimbus Dynamics", body="Start with your onboarding checklist.")); db.commit()
     seed_jobs(db)
+    seed_shadow(db)
     db.close()
     print("Seeded. Logins: hr@demo.io / manager@demo.io / dev@demo.io  password Demo@1234")
+
+
+def seed_shadow(db):
+    if db.query(sm.ShadowSimulation).count() > 0:
+        return
+
+    # find the hr user to use as creator
+    hr_user = db.query(m.User).filter_by(email="hr@demo.io").first()
+    created_by = hr_user.id if hr_user else None
+
+    # Simulation 1: Backend API Development
+    sim1 = sm.ShadowSimulation(
+        title="Backend API Development",
+        description="Practice real-world backend development tasks including debugging, implementing algorithms, and working with data structures.",
+        job_role="Backend Developer",
+        department="Backend Engineering",
+        difficulty="medium",
+        estimated_duration_minutes=90,
+        technologies=["Python", "FastAPI", "PostgreSQL"],
+        instructions="Complete each task in order. Read the problem statement carefully and use the hints if you get stuck. You can run tests before submitting.",
+        is_active=True,
+        created_by=created_by,
+    )
+    db.add(sim1)
+    db.flush()
+
+    # Simulation 2: Frontend Component Development
+    sim2 = sm.ShadowSimulation(
+        title="Frontend Component Development",
+        description="Build and debug React components, implement TypeScript logic, and style UI elements following the design system.",
+        job_role="Frontend Developer",
+        department="Frontend Engineering",
+        difficulty="easy",
+        estimated_duration_minutes=60,
+        technologies=["React", "TypeScript", "CSS"],
+        instructions="Complete each frontend task. Focus on correctness first, then style. Use the hints if you get stuck on React or TypeScript specifics.",
+        is_active=True,
+        created_by=created_by,
+    )
+    db.add(sim2)
+    db.flush()
+
+    # ── Tasks for Simulation 1 ──────────────────────────────────────────
+
+    # Task 1: Fix the Fibonacci Function
+    fib_starter = '''def fibonacci(n):
+    """Return the first n Fibonacci numbers."""
+    if n <= 0:
+        return []
+    # Bug: wrong base case — fix it!
+    if n == 1:
+        return [1]  # should be [0]
+    result = [0, 1]
+    for i in range(2, n):
+        result.append(result[i-1] + result[i-2])
+    return result
+
+n = int(input())
+for num in fibonacci(n):
+    print(num)
+'''
+    task1 = sm.ShadowTask(
+        simulation_id=sim1.id,
+        title="Fix the Fibonacci Function",
+        description="The Fibonacci function below has a bug in its base case. Fix it so it correctly returns the first n Fibonacci numbers starting from 0.\n\nThe sequence should be: 0, 1, 1, 2, 3, 5, 8, 13, ...\n\nThe function reads n from stdin and prints one number per line.",
+        task_type="code_debug",
+        difficulty="easy",
+        starter_code=fib_starter,
+        expected_output="0\n1\n1\n2\n3\n5\n8\n13\n21\n34",
+        evaluation_criteria={"check": "stdout_match", "ignore_trailing_whitespace": True},
+        max_score=100,
+        hints=[
+            "Check the base case conditions",
+            "What should fib(0) and fib(1) return?",
+            "Trace through fib(3) manually: it should give [0, 1, 1]",
+        ],
+        time_limit_minutes=20,
+        order_index=0,
+    )
+    db.add(task1)
+    db.flush()
+
+    # Test cases for Task 1
+    db.add(sm.ShadowTestCase(
+        task_id=task1.id,
+        input_data="10",
+        expected_output="0\n1\n1\n2\n3\n5\n8\n13\n21\n34",
+        is_hidden=False,
+        points=50,
+        description="First 10 Fibonacci numbers",
+    ))
+    db.add(sm.ShadowTestCase(
+        task_id=task1.id,
+        input_data="5",
+        expected_output="0\n1\n1\n2\n3",
+        is_hidden=False,
+        points=50,
+        description="First 5 Fibonacci numbers",
+    ))
+
+    # Task 2: Implement Binary Search
+    binary_search_starter = '''def binary_search(arr, target):
+    """
+    Implement binary search.
+    Return the index of target in arr, or -1 if not found.
+    arr is sorted in ascending order.
+    """
+    # TODO: implement binary search
+    pass
+
+# Read input: first line is array (space-separated), second is target
+line1 = input().split()
+arr = [int(x) for x in line1]
+target = int(input())
+result = binary_search(arr, target)
+print(result)
+'''
+    task2 = sm.ShadowTask(
+        simulation_id=sim1.id,
+        title="Implement a Binary Search",
+        description="Implement the binary_search function. It should return the index of the target element in a sorted array, or -1 if the target is not present.\n\nBinary search runs in O(log n) time by repeatedly halving the search space.",
+        task_type="code_implement",
+        difficulty="medium",
+        starter_code=binary_search_starter,
+        expected_output="3",
+        evaluation_criteria={"check": "stdout_match"},
+        max_score=100,
+        hints=[
+            "Divide the array in half each iteration",
+            "Compare middle element to target — if equal, return mid index",
+            "If target < arr[mid], search left half; otherwise search right half",
+        ],
+        time_limit_minutes=25,
+        order_index=1,
+    )
+    db.add(task2)
+    db.flush()
+
+    db.add(sm.ShadowTestCase(
+        task_id=task2.id,
+        input_data="1 3 5 7 9 11\n7",
+        expected_output="3",
+        is_hidden=False,
+        points=50,
+        description="Find 7 in sorted array",
+    ))
+    db.add(sm.ShadowTestCase(
+        task_id=task2.id,
+        input_data="2 4 6 8 10\n5",
+        expected_output="-1",
+        is_hidden=False,
+        points=50,
+        description="Target not in array",
+    ))
+
+    # Task 3: Reverse a Linked List
+    linked_list_starter = '''class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def reverse_linked_list(head):
+    """
+    Reverse a singly linked list.
+    Return the new head of the reversed list.
+    """
+    # TODO: implement using three pointers: prev, current, next_node
+    pass
+
+def build_list(values):
+    if not values:
+        return None
+    head = ListNode(values[0])
+    cur = head
+    for v in values[1:]:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return head
+
+def print_list(head):
+    vals = []
+    while head:
+        vals.append(str(head.val))
+        head = head.next
+    print(" ".join(vals))
+
+values = list(map(int, input().split()))
+head = build_list(values)
+reversed_head = reverse_linked_list(head)
+print_list(reversed_head)
+'''
+    task3 = sm.ShadowTask(
+        simulation_id=sim1.id,
+        title="Reverse a Linked List",
+        description="Implement the reverse_linked_list function that reverses a singly linked list in-place and returns the new head.\n\nInput: space-separated integers representing node values\nOutput: reversed list values space-separated",
+        task_type="code_implement",
+        difficulty="hard",
+        starter_code=linked_list_starter,
+        expected_output="5 4 3 2 1",
+        evaluation_criteria={"check": "stdout_match"},
+        max_score=100,
+        hints=[
+            "Use three pointers: prev, current, next_node",
+            "At each step: save next, point current.next to prev, advance both pointers",
+            "When current is None, prev is the new head",
+        ],
+        time_limit_minutes=30,
+        order_index=2,
+    )
+    db.add(task3)
+    db.flush()
+
+    db.add(sm.ShadowTestCase(
+        task_id=task3.id,
+        input_data="1 2 3 4 5",
+        expected_output="5 4 3 2 1",
+        is_hidden=False,
+        points=50,
+        description="Reverse 5-element list",
+    ))
+    db.add(sm.ShadowTestCase(
+        task_id=task3.id,
+        input_data="1 2",
+        expected_output="2 1",
+        is_hidden=False,
+        points=50,
+        description="Reverse 2-element list",
+    ))
+
+    # ── Tasks for Simulation 2 ──────────────────────────────────────────
+
+    # Task 4: Fix a React Counter Bug
+    react_counter_starter = '''# This task describes a React component bug.
+# Read the description and answer: what is wrong and how to fix it?
+# Type your answer below as plain text.
+
+# The component below has a bug:
+#
+# function Counter() {
+#   const [count, setCount] = React.useState(0);
+#   function handleClick() {
+#     count = count + 1;  // direct mutation
+#   }
+#   return <button onClick={handleClick}>{count}</button>;
+# }
+#
+# Describe the bug and write the correct handleClick function.
+
+answer = """
+Bug: The code directly mutates the count variable instead of calling setCount.
+React state must be updated through the setter function.
+
+Fix:
+function handleClick() {
+  setCount(count + 1);
+}
+"""
+print(answer.strip())
+'''
+    task4 = sm.ShadowTask(
+        simulation_id=sim2.id,
+        title="Fix a React Counter Component",
+        description="A React Counter component has a bug — the count never updates when the button is clicked.\n\nThe component mutates state directly instead of using the setter function.\n\nRead the starter code, understand the bug, and write a Python script that prints the corrected handleClick implementation as shown.",
+        task_type="code_debug",
+        difficulty="easy",
+        starter_code=react_counter_starter,
+        expected_output="Bug: The code directly mutates the count variable instead of calling setCount.\nReact state must be updated through the setter function.\n\nFix:\nfunction handleClick() {\n  setCount(count + 1);\n}",
+        evaluation_criteria={"check": "stdout_contains", "value": "setCount"},
+        max_score=100,
+        hints=[
+            "In React, never mutate state directly — use the setter function",
+            "useState returns [value, setter] — use the setter to trigger re-renders",
+            "The fix is one line: replace the assignment with setCount(count + 1)",
+        ],
+        time_limit_minutes=15,
+        order_index=0,
+    )
+    db.add(task4)
+    db.flush()
+
+    db.add(sm.ShadowTestCase(
+        task_id=task4.id,
+        input_data="",
+        expected_output="Bug: The code directly mutates the count variable instead of calling setCount.\nReact state must be updated through the setter function.\n\nFix:\nfunction handleClick() {\n  setCount(count + 1);\n}",
+        is_hidden=False,
+        points=100,
+        description="Correct bug description and fix",
+    ))
+
+    # Task 5: TypeScript array filter
+    ts_starter = '''# Implement the Python equivalent of a TypeScript array filter + map
+# Given an array of product objects, filter products with price > 50
+# and return their names (sorted alphabetically).
+# Input: each line is "name,price" (last line is "END")
+# Output: one name per line, alphabetically sorted
+
+import sys
+
+products = []
+for line in sys.stdin:
+    line = line.strip()
+    if line == "END":
+        break
+    name, price = line.split(",")
+    products.append({"name": name.strip(), "price": float(price.strip())})
+
+# TODO: filter products where price > 50 and print names sorted alphabetically
+expensive = sorted([p["name"] for p in products if p["price"] > 50])
+for name in expensive:
+    print(name)
+'''
+    task5 = sm.ShadowTask(
+        simulation_id=sim2.id,
+        title="Filter and Sort Product Data",
+        description="Implement logic to filter a list of products where price > 50 and return their names sorted alphabetically.\n\nThis mirrors a common TypeScript pattern: `products.filter(p => p.price > 50).map(p => p.name).sort()`\n\nInput format: each line is 'name,price', terminated by 'END'\nOutput: one name per line, alphabetically sorted",
+        task_type="code_implement",
+        difficulty="easy",
+        starter_code=ts_starter,
+        expected_output="Laptop\nMonitor",
+        evaluation_criteria={"check": "stdout_match"},
+        max_score=100,
+        hints=[
+            "Use a list comprehension to filter: [p for p in products if p['price'] > 50]",
+            "Use sorted() to sort the resulting names alphabetically",
+            "Remember to extract just the 'name' field from each product dict",
+        ],
+        time_limit_minutes=20,
+        order_index=1,
+    )
+    db.add(task5)
+    db.flush()
+
+    db.add(sm.ShadowTestCase(
+        task_id=task5.id,
+        input_data="Laptop,1200\nMouse,25\nMonitor,350\nKeyboard,45\nEND",
+        expected_output="Laptop\nMonitor",
+        is_hidden=False,
+        points=50,
+        description="Filter products over $50",
+    ))
+    db.add(sm.ShadowTestCase(
+        task_id=task5.id,
+        input_data="Chair,200\nPen,5\nDesk,800\nEND",
+        expected_output="Chair\nDesk",
+        is_hidden=False,
+        points=50,
+        description="Another product filter",
+    ))
+
+    # Task 6: CSS specificity
+    css_starter = '''# CSS Specificity Knowledge Check
+# Given CSS selectors, rank them by specificity (highest first).
+# Each line of input is a CSS selector.
+# Output the selectors sorted from highest to lowest specificity.
+# Input ends with "END".
+# 
+# Specificity scoring (a, b, c):
+#   a = number of ID selectors (#)
+#   b = number of class/attribute/pseudo-class selectors (. [] :)
+#   c = number of element/pseudo-element selectors (tag ::)
+# Higher a wins; then b; then c.
+
+import sys
+
+def specificity(selector):
+    a = selector.count("#")
+    b = selector.count(".") + selector.count("[") + selector.count(":")
+    c = 0
+    for part in selector.replace("#", " ").replace(".", " ").split():
+        if part.isalpha():
+            c += 1
+    return (a, b, c)
+
+selectors = []
+for line in sys.stdin:
+    line = line.strip()
+    if line == "END":
+        break
+    selectors.append(line)
+
+selectors.sort(key=specificity, reverse=True)
+for s in selectors:
+    print(s)
+'''
+    task6 = sm.ShadowTask(
+        simulation_id=sim2.id,
+        title="CSS Specificity Sorter",
+        description="Sort CSS selectors by specificity (highest to lowest).\n\nSpecificity is calculated as (a, b, c) where:\n- a = ID selectors (#id)\n- b = class, attribute, pseudo-class selectors\n- c = element selectors\n\nInput: selectors one per line, terminated by END\nOutput: selectors sorted highest specificity first",
+        task_type="code_implement",
+        difficulty="easy",
+        starter_code=css_starter,
+        expected_output="#header .nav a\n.container p\np",
+        evaluation_criteria={"check": "stdout_match"},
+        max_score=100,
+        hints=[
+            "ID selectors (#id) have the highest specificity",
+            "Class selectors (.class) have medium specificity",
+            "Element selectors (p, div) have the lowest specificity",
+        ],
+        time_limit_minutes=20,
+        order_index=2,
+    )
+    db.add(task6)
+    db.flush()
+
+    db.add(sm.ShadowTestCase(
+        task_id=task6.id,
+        input_data="p\n.container p\n#header .nav a\nEND",
+        expected_output="#header .nav a\n.container p\np",
+        is_hidden=False,
+        points=100,
+        description="Sort three selectors by specificity",
+    ))
+
+    db.commit()
+
+    # ── Assign both simulations to dev@demo.io ──────────────────────────
+    dev = db.query(m.User).filter_by(email="dev@demo.io").first()
+    if dev:
+        assign1 = sm.ShadowAssignment(
+            simulation_id=sim1.id,
+            employee_id=dev.id,
+            assigned_by=created_by,
+            status="not_started",
+        )
+        db.add(assign1)
+        db.flush()
+
+        progress1 = sm.ShadowProgress(
+            assignment_id=assign1.id,
+            employee_id=dev.id,
+            tasks_total=3,
+            max_possible_score=300,
+        )
+        db.add(progress1)
+
+        assign2 = sm.ShadowAssignment(
+            simulation_id=sim2.id,
+            employee_id=dev.id,
+            assigned_by=created_by,
+            status="not_started",
+        )
+        db.add(assign2)
+        db.flush()
+
+        progress2 = sm.ShadowProgress(
+            assignment_id=assign2.id,
+            employee_id=dev.id,
+            tasks_total=3,
+            max_possible_score=300,
+        )
+        db.add(progress2)
+
+        db.commit()
 if __name__ == "__main__": run()

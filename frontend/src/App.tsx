@@ -185,8 +185,8 @@ function Sidebar({
       style={{
         width: sidebarWidth,
         minWidth: sidebarWidth,
-        background: "#0B1733",
-        borderRight: "1px solid #26384B",
+        background: "#0A1429",
+        borderRight: "1px solid #263B5B",
         display: "flex",
         flexDirection: "column",
         height: "100%",
@@ -199,10 +199,9 @@ function Sidebar({
         style={{
           display: "flex",
           alignItems: "center",
-          borderBottom: "1px solid #26384B",
+          borderBottom: "1px solid #263B5B",
           padding: collapsed ? "16px 0" : "16px",
           gap: collapsed ? 0 : 10,
-          justifyContent: collapsed ? "center" : "flex-start",
           minHeight: 64,
           flexShrink: 0,
         }}
@@ -281,7 +280,7 @@ function Sidebar({
             justifyContent: "center",
             padding: "8px 0",
             border: "none",
-            borderBottom: "1px solid #26384B",
+            borderBottom: "1px solid #263B5B",
             background: "transparent",
             color: "#9BAABD",
             cursor: "pointer",
@@ -335,11 +334,11 @@ function Sidebar({
                       marginBottom: 2,
                       borderRadius: 8,
                       border: "none",
-                      borderLeft: isActive ? "2px solid #32DCEB" : "2px solid transparent",
-                      background: isActive
-                        ? "rgba(50,220,235,0.1)"
-                        : "transparent",
-                      color: isActive ? "#32DCEB" : "#9BAABD",
+            borderLeft: isActive ? "3px solid #4169F5" : "3px solid transparent",
+            background: isActive
+              ? "rgba(65,105,245,0.1)"
+              : "transparent",
+            color: isActive ? "#4169F5" : "#9BAABD",
                       fontSize: 13,
                       cursor: "pointer",
                       transition: "all 150ms",
@@ -385,7 +384,7 @@ function Sidebar({
       {/* User card */}
       <div
         style={{
-          borderTop: "1px solid #26384B",
+          borderTop: "1px solid #263B5B",
           padding: collapsed ? "12px 0" : "12px",
           display: "flex",
           flexDirection: collapsed ? "column" : "row",
@@ -400,8 +399,8 @@ function Sidebar({
             width: 36,
             height: 36,
             borderRadius: "50%",
-            background: "rgba(50,220,235,0.2)",
-            color: "#32DCEB",
+            background: "rgba(65,105,245,0.2)",
+            color: "#4169F5",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -429,7 +428,21 @@ function Sidebar({
               {user.name}
             </div>
             <div style={{ marginTop: 2 }}>
-              <span className={roleBadge} style={{ fontSize: 10, padding: "1px 6px" }}>
+              <span
+                style={{
+                  fontSize: 10,
+                  padding: "1px 6px",
+                  borderRadius: 999,
+                  fontWeight: 500,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  ...(user.role === "employee"
+                    ? { background: "rgba(39,199,217,0.15)", color: "#27C7D9" }
+                    : user.role === "manager"
+                    ? { background: "rgba(245,158,11,0.15)", color: "#F59E0B" }
+                    : { background: "rgba(113,85,232,0.15)", color: "#7155E8" }),
+                }}
+              >
                 {user.role}
               </span>
             </div>
@@ -512,8 +525,8 @@ function Sidebar({
               <div
                 style={{
                   width: 280,
-                  background: "#0B1733",
-                  borderRight: "1px solid #26384B",
+                  background: "#0A1429",
+                  borderRight: "1px solid #263B5B",
                   display: "flex",
                   flexDirection: "column",
                   height: "100%",
@@ -525,7 +538,7 @@ function Sidebar({
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    borderBottom: "1px solid #26384B",
+                    borderBottom: "1px solid #263B5B",
                     padding: "16px",
                     gap: 10,
                     minHeight: 64,
@@ -594,12 +607,12 @@ function Sidebar({
                                 borderRadius: 8,
                                 border: "none",
                                 borderLeft: isActive
-                                  ? "2px solid #32DCEB"
+                                  ? "3px solid #4169F5"
                                   : "2px solid transparent",
                                 background: isActive
-                                  ? "rgba(50,220,235,0.1)"
+                                  ? "rgba(65,105,245,0.1)"
                                   : "transparent",
-                                color: isActive ? "#32DCEB" : "#9BAABD",
+                                color: isActive ? "#4169F5" : "#9BAABD",
                                 fontSize: 13,
                                 cursor: "pointer",
                               }}
@@ -617,7 +630,7 @@ function Sidebar({
                 {/* Mobile user card */}
                 <div
                   style={{
-                    borderTop: "1px solid #26384B",
+                    borderTop: "1px solid #263B5B",
                     padding: "12px",
                     display: "flex",
                     alignItems: "center",
@@ -630,8 +643,8 @@ function Sidebar({
                       width: 36,
                       height: 36,
                       borderRadius: "50%",
-                      background: "rgba(50,220,235,0.2)",
-                      color: "#32DCEB",
+                      background: "rgba(65,105,245,0.2)",
+                      color: "#4169F5",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -656,8 +669,19 @@ function Sidebar({
                       {user.name}
                     </div>
                     <span
-                      className={roleBadge}
-                      style={{ fontSize: 10, padding: "1px 6px" }}
+                      style={{
+                        fontSize: 10,
+                        padding: "1px 6px",
+                        borderRadius: 999,
+                        fontWeight: 500,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        ...(user.role === "employee"
+                          ? { background: "rgba(39,199,217,0.15)", color: "#27C7D9" }
+                          : user.role === "manager"
+                          ? { background: "rgba(245,158,11,0.15)", color: "#F59E0B" }
+                          : { background: "rgba(113,85,232,0.15)", color: "#7155E8" }),
+                      }}
                     >
                       {user.role}
                     </span>
@@ -736,10 +760,8 @@ function TopBar({
         alignItems: "center",
         gap: 12,
         padding: "0 16px",
-        background: "rgba(8,14,27,0.8)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        borderBottom: "1px solid #26384B",
+        background: "#0B1530",
+        borderBottom: "1px solid #263B5B",
         position: "sticky",
         top: 0,
         zIndex: 30,
@@ -780,7 +802,7 @@ function TopBar({
         }}
       >
         <span style={{ color: "#9BAABD" }}>NEXO</span>
-        <ChevronRight size={13} style={{ color: "#26384B", flexShrink: 0 }} />
+        <ChevronRight size={13} style={{ color: "#263B5B", flexShrink: 0 }} />
         <span style={{ color: "#F4F7FB", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {getPageLabel(page)}
         </span>
@@ -793,7 +815,7 @@ function TopBar({
           alignItems: "center",
           gap: 8,
           background: "rgba(255,255,255,0.05)",
-          border: "1px solid #26384B",
+          border: "1px solid #263B5B",
           borderRadius: 8,
           padding: "0 10px",
           width: 220,
@@ -837,7 +859,7 @@ function TopBar({
         }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.05)";
-          (e.currentTarget as HTMLButtonElement).style.color = "#32DCEB";
+          (e.currentTarget as HTMLButtonElement).style.color = "#27C7D9";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLButtonElement).style.background = "transparent";
@@ -871,7 +893,7 @@ function TopBar({
             height: 36,
             borderRadius: "50%",
             border: "none",
-            background: "rgba(50,220,235,0.2)",
+            background: "rgba(65,105,245,0.2)",
             color: "#32DCEB",
             fontWeight: 700,
             fontSize: 12,
@@ -882,10 +904,10 @@ function TopBar({
             transition: "background 150ms",
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = "rgba(50,220,235,0.3)";
+            (e.currentTarget as HTMLButtonElement).style.background = "rgba(65,105,245,0.3)";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = "rgba(50,220,235,0.2)";
+            (e.currentTarget as HTMLButtonElement).style.background = "rgba(65,105,245,0.2)";
           }}
         >
           {initials}
@@ -905,10 +927,8 @@ function TopBar({
                 zIndex: 50,
                 width: 224,
                 borderRadius: 12,
-                border: "1px solid #26384B",
-                background: "rgba(11,20,35,0.97)",
-                backdropFilter: "blur(16px)",
-                WebkitBackdropFilter: "blur(16px)",
+                border: "1px solid #263B5B",
+                background: "rgba(10,20,41,0.97)",
                 boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
                 padding: 16,
               }}
@@ -917,7 +937,7 @@ function TopBar({
                 style={{
                   paddingBottom: 12,
                   marginBottom: 12,
-                  borderBottom: "1px solid #26384B",
+                  borderBottom: "1px solid #263B5B",
                 }}
               >
                 <div style={{ fontWeight: 600, color: "#F4F7FB", fontSize: 14 }}>
@@ -963,7 +983,7 @@ function TopBar({
                 }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.05)";
-                  (e.currentTarget as HTMLButtonElement).style.color = "#32DCEB";
+                  (e.currentTarget as HTMLButtonElement).style.color = "#27C7D9";
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLButtonElement).style.background = "transparent";
@@ -1044,8 +1064,8 @@ export default function App() {
             minHeight: "100vh",
             alignItems: "center",
             justifyContent: "center",
-            background: "#080E1B",
-            color: "#32DCEB",
+            background: "#0D1933",
+            color: "#4169F5",
           }}
         >
           <div
@@ -1148,7 +1168,7 @@ function AuthenticatedShell({
         height: "100vh",
         overflow: "hidden",
         position: "relative",
-        background: "#080E1B",
+        background: "#0B1530",
       }}
     >
       {/* Building background image with dark overlay */}
@@ -1168,7 +1188,7 @@ function AuthenticatedShell({
           position: "fixed",
           inset: 0,
           zIndex: 1,
-          background: "rgba(8, 14, 27, 0.82)",
+          background: "rgba(13,25,51,0.92)",
         }}
       />
       {/* All content sits above the background */}
@@ -1206,7 +1226,7 @@ function AuthenticatedShell({
           style={{
             flex: 1,
             overflowY: "auto",
-            background: "#080E1B",
+            background: "#0D1933",
           }}
         >
           <AnimatePresence mode="wait">

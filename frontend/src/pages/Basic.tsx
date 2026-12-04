@@ -271,19 +271,56 @@ function StatCard({
   value: number | string;
   borderColor: string;
 }) {
+  const [hovered, setHovered] = useState(false);
   return (
     <motion.div
       variants={item}
-      className="stat-card relative flex flex-col gap-2 p-5"
-      style={{ borderBottom: `2px solid ${borderColor}` }}
+      style={{
+        background: '#142440',
+        border: '1px solid #263B5B',
+        borderRadius: 12,
+        padding: 20,
+        borderBottom: `2px solid ${borderColor}`,
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        transition: 'transform 0.2s, box-shadow 0.2s',
+        transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
+        boxShadow: hovered ? '0 8px 24px rgba(0,0,0,0.5)' : 'none',
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <div className="absolute top-4 right-4" style={{ color: borderColor }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: `rgba(${
+            borderColor === '#27C7D9' ? '39,199,217' :
+            borderColor === '#7155E8' ? '113,85,232' :
+            borderColor === '#4169F5' ? '65,105,245' :
+            borderColor === '#22C55E' ? '34,197,94' :
+            borderColor === '#F43F5E' ? '244,63,94' :
+            borderColor === '#F59E0B' ? '245,158,11' :
+            '65,105,245'
+          },0.15)`,
+          color: borderColor,
+        }}
+      >
         {icon}
       </div>
-      <div className="text-2xl font-bold" style={{ color: "#F4F7FB" }}>
+      <div style={{ fontSize: '2rem', fontWeight: 700, color: '#F8FAFC' }}>
         {value}
       </div>
-      <div className="text-xs" style={{ color: "#9BAABD" }}>
+      <div style={{ fontSize: '0.8rem', color: '#A8B5CA' }}>
         {label}
       </div>
     </motion.div>
@@ -333,19 +370,22 @@ function EmployeeDashboard({
       {/* Hero section */}
       <motion.div
         variants={item}
-        className="glass p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
+        style={{ background: '#142440', border: '1px solid #263B5B', borderRadius: 12, padding: 24, display: 'flex', flexDirection: 'column', gap: 8 }}
+        className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
       >
         <div className="space-y-2">
-          <div style={{ color: "#9BAABD", fontSize: "0.875rem" }}>{greeting()}</div>
-          <h1 className="page-title">Welcome back, {user.name}</h1>
+          <div style={{ color: "#A8B5CA", fontSize: "0.875rem" }}>{greeting()}</div>
+          <h1 className="page-title" style={{ fontSize: '1.5rem', color: '#F8FAFC' }}>{greeting()}, {user.name}</h1>
+          <div style={{ color: '#A8B5CA', fontSize: '0.875rem' }}>
+            {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+          </div>
           <div className="flex flex-wrap items-center gap-2 mt-1">
-            <span className="badge-cy">employee</span>
+            <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 999, background: 'rgba(39,199,217,0.15)', color: '#27C7D9', fontWeight: 500 }}>employee</span>
             {user.employee_code && (
-              <span style={{ color: "#9BAABD", fontSize: "0.8rem" }}>
+              <span style={{ color: "#A8B5CA", fontSize: "0.8rem" }}>
                 ID: {user.employee_code}
               </span>
             )}
-            <span style={{ color: "#9BAABD", fontSize: "0.8rem" }}>Day 1</span>
           </div>
         </div>
         <HoneycombSVG />
@@ -357,32 +397,32 @@ function EmployeeDashboard({
           icon={<TrendingUp size={20} />}
           label="Readiness Score"
           value={`${onboardingPct}%`}
-          borderColor="#32DCEB"
+          borderColor="#27C7D9"
         />
         <StatCard
           icon={<Zap size={20} />}
           label="Simulations"
           value={myAttempts}
-          borderColor="#39CDBB"
+          borderColor="#7155E8"
         />
         <StatCard
           icon={<BookOpen size={20} />}
           label="Training Modules"
           value="—"
-          borderColor="#438BFF"
+          borderColor="#4169F5"
         />
         <StatCard
           icon={<CheckSquare size={20} />}
           label="Open Tasks"
           value={myOpenTasks}
-          borderColor="#32D583"
+          borderColor="#22C55E"
         />
       </motion.div>
 
       {/* Middle row: readiness ring + recent activity */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Readiness ring card */}
-        <motion.div variants={item} className="glass p-6 flex flex-col items-center gap-4 lg:col-span-3">
+        <motion.div variants={item} style={{ background: '#142440', border: '1px solid #263B5B', borderRadius: 12 }} className="p-6 flex flex-col items-center gap-4 lg:col-span-3">
           <ReadinessRing score={onboardingPct} />
           <div className="text-center">
             <div className="font-semibold" style={{ color: "#F4F7FB" }}>
@@ -395,7 +435,7 @@ function EmployeeDashboard({
         </motion.div>
 
         {/* Recent activity */}
-        <motion.div variants={item} className="glass p-5 flex flex-col gap-3 lg:col-span-2">
+        <motion.div variants={item} style={{ background: '#142440', border: '1px solid #263B5B', borderRadius: 12 }} className="p-5 flex flex-col gap-3 lg:col-span-2">
           <div className="flex items-center gap-2">
             <Clock size={15} style={{ color: "#32DCEB" }} />
             <span className="font-semibold text-sm" style={{ color: "#F4F7FB" }}>
@@ -441,7 +481,7 @@ function EmployeeDashboard({
       </div>
 
       {/* Skill overview radar chart */}
-      <motion.div variants={item} className="glass p-6">
+      <motion.div variants={item} style={{ background: '#142440', border: '1px solid #263B5B', borderRadius: 12 }} className="p-6">
         <div className="font-semibold mb-4" style={{ color: "#F4F7FB" }}>
           Skill Overview
         </div>

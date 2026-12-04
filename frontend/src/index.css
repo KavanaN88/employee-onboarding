@@ -1,5 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
+/* ── Dashboard design tokens ──────────────────────────────────────────────── */
+:root {
+  --dash-bg:      #0B1530;
+  --dash-sidebar: #0A1429;
+  --dash-content: #0D1933;
+  --dash-card:    #142440;
+  --dash-border:  #263B5B;
+  --dash-blue:    #4169F5;
+  --dash-purple:  #7155E8;
+  --dash-cyan:    #27C7D9;
+  --dash-text:    #F8FAFC;
+  --dash-muted:   #A8B5CA;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,14 +30,14 @@
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #080E1B;
+  background: #0B1530;
 }
 ::-webkit-scrollbar-thumb {
-  background: #26384B;
+  background: #263B5B;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #32DCEB;
+  background: #4169F5;
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
@@ -33,11 +47,12 @@
   }
 
   body {
-    background-color: #080E1B;
+    background-color: #0B1530;
     color: #F4F7FB;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    transition: color 150ms, background-color 150ms, border-color 150ms;
   }
 
   ::selection {

@@ -5,6 +5,10 @@ import {
   FlaskConical, ChevronDown, ChevronRight, Play, Send,
 } from "lucide-react";
 import { api } from "../api";
+import { ShadowDashboard } from "./shadow/ShadowDashboard";
+import { SimulationWorkspace } from "./shadow/SimulationWorkspace";
+import { SimulationReport } from "./shadow/SimulationReport";
+import { AdminShadow } from "./shadow/AdminShadow";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -150,7 +154,15 @@ interface ShadowProps {
   user?: { id: number; name: string; role: string };
 }
 
+type ShadowTab = 'challenges' | 'my-simulations' | 'workspace' | 'report' | 'admin';
+
 export function Shadow({ user: _user }: ShadowProps) {
+  // Shadow Mode tab navigation
+  const [activeTab, setActiveTab] = useState<ShadowTab>(
+    _user?.role === 'hr' ? 'admin' : 'my-simulations'
+  );
+  const [activeAssignmentId, setActiveAssignmentId] = useState<number | null>(null);
+
   // Challenge list
   const [challenges, setChallenges] = useState<Challenge[] | null>(null);
   const [loadErr, setLoadErr] = useState("");
@@ -294,7 +306,76 @@ export function Shadow({ user: _user }: ShadowProps) {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
+  // Shadow Mode tab definitions
+  type TabDef = { key: ShadowTab; label: string; show: boolean };
+  const shadowTabs: TabDef[] = [
+    { key: 'my-simulations', label: '🎯 My Simulations', show: true },
+    { key: 'workspace', label: '💻 Workspace', show: activeAssignmentId !== null },
+    { key: 'report', label: '📄 Report', show: activeAssignmentId !== null },
+    { key: 'challenges', label: '⚡ Legacy Challenges', show: true },
+    { key: 'admin', label: '⚙️ Admin', show: _user?.role === 'hr' },
+  ];
+
   return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
+      {/* Tab bar */}
+      <div style={{
+        display: 'flex', gap: '0.25rem', padding: '0.5rem 1rem 0',
+        backgroundColor: '#0A1429', borderBottom: '1px solid #263B5B',
+        flexShrink: 0, flexWrap: 'wrap',
+      }}>
+        {shadowTabs.filter(t => t.show).map(t => (
+          <button
+            key={t.key}
+            onClick={() => setActiveTab(t.key)}
+            style={{
+              padding: '0.45rem 0.9rem', fontSize: '0.82rem', fontWeight: 600,
+              cursor: 'pointer', border: 'none', borderRadius: '7px 7px 0 0',
+              backgroundColor: activeTab === t.key ? '#142440' : 'transparent',
+              color: activeTab === t.key ? '#F8FAFC' : '#A8B5CA',
+              borderBottom: activeTab === t.key ? '2px solid #4169F5' : '2px solid transparent',
+              transition: 'all 0.15s',
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab content */}
+      {activeTab === 'my-simulations' && _user && (
+        <div style={{ flex: 1, overflow: 'hidden' }}>
+          <ShadowDashboard
+            user={_user}
+            onStartWorkspace={(id) => { setActiveAssignmentId(id); setActiveTab('workspace'); }}
+            onViewReport={(id) => { setActiveAssignmentId(id); setActiveTab('report'); }}
+          />
+        </div>
+      )}
+
+      {activeTab === 'workspace' && activeAssignmentId !== null && _user && (
+        <div style={{ flex: 1, overflow: 'hidden' }}>
+          <SimulationWorkspace assignmentId={activeAssignmentId} user={_user} />
+        </div>
+      )}
+
+      {activeTab === 'report' && activeAssignmentId !== null && _user && (
+        <div style={{ flex: 1, overflow: 'hidden' }}>
+          <SimulationReport
+            assignmentId={activeAssignmentId}
+            user={_user}
+            onBack={() => setActiveTab('my-simulations')}
+          />
+        </div>
+      )}
+
+      {activeTab === 'admin' && _user?.role === 'hr' && (
+        <div style={{ flex: 1, overflow: 'hidden' }}>
+          <AdminShadow user={_user} />
+        </div>
+      )}
+
+      {activeTab === 'challenges' && (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -1111,6 +1192,8 @@ export function Shadow({ user: _user }: ShadowProps) {
         )}
       </aside>
     </motion.div>
+      )}
+    </div>
   );
 }
 
