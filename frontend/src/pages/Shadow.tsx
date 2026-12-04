@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Eye, Loader2, Bot, Lightbulb, CheckCircle, XCircle,
-  FlaskConical, ChevronDown, ChevronRight,
+  FlaskConical, ChevronDown, ChevronRight, Play, Send,
 } from "lucide-react";
 import { api } from "../api";
 
@@ -34,10 +35,57 @@ interface TestResult {
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function difficultyBadge(d: Challenge["difficulty"]) {
-  const cls =
-    d === "easy" ? "badge-success" : d === "medium" ? "badge-warning" : "badge-danger";
+  if (d === "easy") {
+    return (
+      <span style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "0.125rem 0.5rem",
+        borderRadius: "999px",
+        fontSize: "0.7rem",
+        fontWeight: 600,
+        backgroundColor: "rgba(34,197,94,0.15)",
+        color: "#22C55E",
+        border: "1px solid rgba(34,197,94,0.3)",
+        textTransform: "capitalize",
+      }}>
+        {d}
+      </span>
+    );
+  }
+  if (d === "medium") {
+    return (
+      <span style={{
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "0.125rem 0.5rem",
+        borderRadius: "999px",
+        fontSize: "0.7rem",
+        fontWeight: 600,
+        backgroundColor: "rgba(245,158,11,0.15)",
+        color: "#F59E0B",
+        border: "1px solid rgba(245,158,11,0.3)",
+        textTransform: "capitalize",
+      }}>
+        {d}
+      </span>
+    );
+  }
   return (
-    <span className={`badge ${cls} capitalize`}>{d}</span>
+    <span style={{
+      display: "inline-flex",
+      alignItems: "center",
+      padding: "0.125rem 0.5rem",
+      borderRadius: "999px",
+      fontSize: "0.7rem",
+      fontWeight: 600,
+      backgroundColor: "rgba(244,63,94,0.15)",
+      color: "#F43F5E",
+      border: "1px solid rgba(244,63,94,0.3)",
+      textTransform: "capitalize",
+    }}>
+      {d}
+    </span>
   );
 }
 
@@ -84,20 +132,14 @@ function AnimatedScore({ score }: { score: number }) {
     return () => clearInterval(id);
   }, [score]);
 
+  const color = score >= 80 ? "#22C55E" : score >= 60 ? "#F59E0B" : "#F43F5E";
+
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "0.75rem 0" }}>
-      <div
-        style={{
-          fontSize: "3rem",
-          fontWeight: 700,
-          color: "#32DCEB",
-          textShadow: "0 0 24px rgba(50,220,235,0.4)",
-          lineHeight: 1.1,
-        }}
-      >
+      <div style={{ fontSize: "3rem", fontWeight: 700, color, lineHeight: 1.1 }}>
         {display}
       </div>
-      <div style={{ color: "#9BAABD", fontSize: "0.85rem" }}>/ 100</div>
+      <div style={{ color: "#A8B5CA", fontSize: "0.85rem" }}>/ 100</div>
     </div>
   );
 }
@@ -253,7 +295,10 @@ export function Shadow({ user: _user }: ShadowProps) {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
       className="flex gap-0"
       style={{ height: "calc(100vh - 128px)", overflow: "hidden" }}
     >
@@ -262,8 +307,8 @@ export function Shadow({ user: _user }: ShadowProps) {
         style={{
           width: "25%",
           minWidth: "16rem",
-          background: "#0B1423",
-          borderRight: "1px solid #26384B",
+          background: "#0B1530",
+          borderRight: "1px solid #263B5B",
           padding: "1rem",
           overflowY: "auto",
           display: "flex",
@@ -272,21 +317,30 @@ export function Shadow({ user: _user }: ShadowProps) {
         }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "0.25rem" }}>
+        <div style={{ marginBottom: "0.5rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
-            <Eye size={16} style={{ color: "#32DCEB" }} />
-            <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#F4F7FB" }}>
+            <Eye size={18} style={{ color: "#27C7D9" }} />
+            <span style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F8FAFC" }}>
               Project Shadow
             </span>
           </div>
-          <p style={{ fontSize: "0.75rem", color: "#9BAABD", margin: 0 }}>
+          <p style={{ fontSize: "0.75rem", color: "#A8B5CA", margin: 0, textTransform: "uppercase", letterSpacing: "0.06em" }}>
             Virtual workplace challenges
           </p>
         </div>
 
         {/* Error */}
         {loadErr && (
-          <p style={{ fontSize: "0.75rem", color: "#F06472" }}>{loadErr}</p>
+          <div style={{
+            backgroundColor: "rgba(244,63,94,0.1)",
+            border: "1px solid rgba(244,63,94,0.3)",
+            borderRadius: "8px",
+            padding: "0.6rem 0.75rem",
+            fontSize: "0.75rem",
+            color: "#F43F5E",
+          }}>
+            {loadErr}
+          </div>
         )}
 
         {/* Skeleton */}
@@ -297,11 +351,11 @@ export function Shadow({ user: _user }: ShadowProps) {
                 key={i}
                 className="animate-pulse"
                 style={{
-                  background: "rgba(17,30,48,0.6)",
-                  border: "1px solid #26384B",
-                  borderRadius: "8px",
+                  background: "#142440",
+                  border: "1px solid #263B5B",
+                  borderRadius: "12px",
                   padding: "0.75rem",
-                  height: "72px",
+                  height: "80px",
                 }}
               />
             ))}
@@ -314,17 +368,12 @@ export function Shadow({ user: _user }: ShadowProps) {
             key={c.id}
             onClick={() => selectChallenge(c)}
             style={{
-              background:
-                selected?.id === c.id
-                  ? "rgba(50,220,235,0.08)"
-                  : "rgba(17,30,48,0.6)",
-              border:
-                selected?.id === c.id
-                  ? "1px solid rgba(50,220,235,0.4)"
-                  : "1px solid #26384B",
-              borderRadius: "8px",
-              padding: "0.75rem",
-              marginBottom: "0.5rem",
+              background: selected?.id === c.id ? "rgba(65,105,245,0.12)" : "#142440",
+              border: selected?.id === c.id
+                ? "1px solid rgba(65,105,245,0.5)"
+                : "1px solid #263B5B",
+              borderRadius: "12px",
+              padding: "0.85rem 1rem",
               cursor: "pointer",
               transition: "all 0.15s",
             }}
@@ -334,15 +383,15 @@ export function Shadow({ user: _user }: ShadowProps) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                marginBottom: "0.35rem",
+                marginBottom: "0.4rem",
                 gap: "0.5rem",
               }}
             >
               <span
                 style={{
-                  fontWeight: 500,
-                  fontSize: "0.85rem",
-                  color: "#F4F7FB",
+                  fontWeight: 600,
+                  fontSize: "0.875rem",
+                  color: "#F8FAFC",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -356,7 +405,7 @@ export function Shadow({ user: _user }: ShadowProps) {
             <p
               style={{
                 fontSize: "0.75rem",
-                color: "#9BAABD",
+                color: "#A8B5CA",
                 margin: 0,
                 overflow: "hidden",
                 display: "-webkit-box",
@@ -366,11 +415,52 @@ export function Shadow({ user: _user }: ShadowProps) {
             >
               {c.description}
             </p>
+
+            {/* Progress indicator for selected/active challenge */}
+            {selected?.id === c.id && testResults && (
+              <div style={{ marginTop: "0.6rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
+                  <span style={{ fontSize: "0.68rem", color: "#A8B5CA" }}>Progress</span>
+                  <span style={{ fontSize: "0.68rem", color: "#27C7D9" }}>
+                    {testResults.filter(r => r.passed).length}/{testResults.length} tests
+                  </span>
+                </div>
+                <div style={{ background: "#0B1530", borderRadius: "999px", height: "4px", overflow: "hidden" }}>
+                  <div style={{
+                    height: "100%",
+                    borderRadius: "999px",
+                    background: "#27C7D9",
+                    width: `${testResults.length > 0 ? (testResults.filter(r => r.passed).length / testResults.length) * 100 : 0}%`,
+                    transition: "width 0.4s",
+                  }} />
+                </div>
+              </div>
+            )}
+
+            {/* Completed indicator */}
+            {selected?.id === c.id && score !== null && score >= 100 && (
+              <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.5rem" }}>
+                <CheckCircle size={13} style={{ color: "#22C55E" }} />
+                <span style={{ fontSize: "0.72rem", color: "#22C55E", fontWeight: 600 }}>Completed</span>
+              </div>
+            )}
           </div>
         ))}
 
         {challenges?.length === 0 && (
-          <p style={{ fontSize: "0.75rem", color: "#9BAABD" }}>No challenges available.</p>
+          <div style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "0.5rem",
+            padding: "2rem",
+            color: "#A8B5CA",
+            textAlign: "center",
+          }}>
+            <Eye size={28} style={{ color: "#263B5B" }} />
+            <p style={{ fontSize: "0.8rem", margin: 0 }}>No challenges available.</p>
+          </div>
         )}
       </aside>
 
@@ -378,8 +468,8 @@ export function Shadow({ user: _user }: ShadowProps) {
       <div
         style={{
           width: "50%",
-          background: "#0D1626",
-          borderRight: "1px solid #26384B",
+          background: "#0D1933",
+          borderRight: "1px solid #263B5B",
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
@@ -389,8 +479,8 @@ export function Shadow({ user: _user }: ShadowProps) {
         <div
           style={{
             height: "40px",
-            background: "#080E1B",
-            borderBottom: "1px solid #26384B",
+            background: "#0B1530",
+            borderBottom: "1px solid #263B5B",
             display: "flex",
             alignItems: "center",
             padding: "0 1rem",
@@ -400,11 +490,13 @@ export function Shadow({ user: _user }: ShadowProps) {
         >
           <span
             style={{
-              background: "rgba(50,220,235,0.1)",
-              color: "#32DCEB",
+              backgroundColor: "rgba(39,199,217,0.1)",
+              color: "#27C7D9",
               padding: "0.25rem 0.75rem",
               borderRadius: "4px 4px 0 0",
               fontSize: "0.8rem",
+              border: "1px solid rgba(39,199,217,0.25)",
+              borderBottom: "none",
             }}
           >
             {filename}
@@ -427,14 +519,14 @@ export function Shadow({ user: _user }: ShadowProps) {
                 display: "flex",
                 flex: 1,
                 minHeight: 0,
-                background: "#0D1626",
+                background: "#0D1933",
               }}
             >
               {/* Line numbers */}
               <div
                 style={{
-                  background: "#080E1B",
-                  color: "#9BAABD",
+                  background: "#0B1530",
+                  color: "#A8B5CA",
                   fontFamily: "'JetBrains Mono','Fira Code','Courier New',monospace",
                   fontSize: "0.8rem",
                   lineHeight: "1.6",
@@ -442,7 +534,7 @@ export function Shadow({ user: _user }: ShadowProps) {
                   textAlign: "right",
                   minWidth: "40px",
                   userSelect: "none",
-                  borderRight: "1px solid #26384B",
+                  borderRight: "1px solid #263B5B",
                   overflowY: "hidden",
                 }}
               >
@@ -471,7 +563,7 @@ export function Shadow({ user: _user }: ShadowProps) {
                 style={{
                   flex: 1,
                   background: "transparent",
-                  color: "#32D583",
+                  color: "#22C55E",
                   fontFamily: "'JetBrains Mono','Fira Code','Courier New',monospace",
                   fontSize: "0.8rem",
                   lineHeight: "1.6",
@@ -492,10 +584,10 @@ export function Shadow({ user: _user }: ShadowProps) {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "0.75rem",
-                color: "#9BAABD",
+                color: "#A8B5CA",
               }}
             >
-              <Eye size={36} style={{ color: "#26384B" }} />
+              <Eye size={36} style={{ color: "#263B5B" }} />
               <p style={{ fontSize: "0.9rem", margin: 0 }}>
                 Select a challenge from the left to begin
               </p>
@@ -505,9 +597,9 @@ export function Shadow({ user: _user }: ShadowProps) {
           {/* Action bar */}
           <div
             style={{
-              height: "40px",
-              background: "#080E1B",
-              borderTop: "1px solid #26384B",
+              height: "48px",
+              background: "#0B1530",
+              borderTop: "1px solid #263B5B",
               padding: "0.5rem 1rem",
               display: "flex",
               gap: "0.75rem",
@@ -516,32 +608,58 @@ export function Shadow({ user: _user }: ShadowProps) {
             }}
           >
             <button
-              className="btn"
-              style={{ fontSize: "0.8rem", padding: "0.25rem 0.9rem" }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                padding: "0.3rem 0.9rem",
+                borderRadius: "8px",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                cursor: running || !selected ? "not-allowed" : "pointer",
+                opacity: running || !selected ? 0.5 : 1,
+                background: "#4169F5",
+                color: "#F8FAFC",
+                border: "none",
+                transition: "all 0.2s",
+              }}
               disabled={running || !selected}
               onClick={runCode}
             >
               {running ? (
                 <Loader2 size={13} className="animate-spin" />
               ) : (
-                <span>▶</span>
+                <Play size={13} />
               )}
-              Run Code
+              Run
             </button>
             <button
-              className="btn-ghost"
-              style={{ fontSize: "0.8rem", padding: "0.25rem 0.9rem" }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                padding: "0.3rem 0.9rem",
+                borderRadius: "8px",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                cursor: submitting || !selected ? "not-allowed" : "pointer",
+                opacity: submitting || !selected ? 0.5 : 1,
+                background: "transparent",
+                color: "#F8FAFC",
+                border: "1px solid #263B5B",
+                transition: "all 0.2s",
+              }}
               disabled={submitting || !selected}
               onClick={submit}
             >
-              {submitting ? <Loader2 size={13} className="animate-spin" /> : null}
+              {submitting ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
               Submit
             </button>
             <button
               style={{
                 marginLeft: "auto",
                 fontSize: "0.75rem",
-                color: "#9BAABD",
+                color: "#A8B5CA",
                 background: "none",
                 border: "none",
                 cursor: "pointer",
@@ -555,8 +673,8 @@ export function Shadow({ user: _user }: ShadowProps) {
           {/* Terminal */}
           <div
             style={{
-              background: "#080E1B",
-              borderTop: "2px solid #26384B",
+              background: "#0B1530",
+              borderTop: "2px solid #263B5B",
               fontFamily: "'JetBrains Mono','Fira Code','Courier New',monospace",
               fontSize: "0.8rem",
               padding: "1rem",
@@ -575,11 +693,11 @@ export function Shadow({ user: _user }: ShadowProps) {
                 marginBottom: "0.5rem",
               }}
             >
-              <span style={{ fontSize: "0.75rem", color: "#9BAABD" }}>Terminal</span>
+              <span style={{ fontSize: "0.7rem", color: "#A8B5CA", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600 }}>Terminal</span>
               <button
                 style={{
-                  fontSize: "0.75rem",
-                  color: "#9BAABD",
+                  fontSize: "0.72rem",
+                  color: "#A8B5CA",
                   background: "none",
                   border: "none",
                   cursor: "pointer",
@@ -592,20 +710,20 @@ export function Shadow({ user: _user }: ShadowProps) {
 
             {/* Output */}
             {!output && (
-              <span style={{ color: "#9BAABD", fontStyle: "italic" }}>
+              <span style={{ color: "#A8B5CA", fontStyle: "italic" }}>
                 Run your code to see output here
               </span>
             )}
             {output?.timed_out && (
-              <div style={{ color: "#F5B942" }}>⏱ Execution timed out</div>
+              <div style={{ color: "#F59E0B" }}>⏱ Execution timed out</div>
             )}
             {output?.stdout && (
-              <pre style={{ color: "#32D583", whiteSpace: "pre-wrap", margin: 0 }}>
+              <pre style={{ color: "#22C55E", whiteSpace: "pre-wrap", margin: 0 }}>
                 {output.stdout}
               </pre>
             )}
             {output?.stderr && (
-              <pre style={{ color: "#F06472", whiteSpace: "pre-wrap", margin: 0 }}>
+              <pre style={{ color: "#F43F5E", whiteSpace: "pre-wrap", margin: 0 }}>
                 {output.stderr}
               </pre>
             )}
@@ -618,7 +736,7 @@ export function Shadow({ user: _user }: ShadowProps) {
       <aside
         style={{
           width: "25%",
-          background: "#0D1626",
+          background: "#0D1933",
           padding: "1rem",
           overflowY: "auto",
           display: "flex",
@@ -634,12 +752,12 @@ export function Shadow({ user: _user }: ShadowProps) {
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              color: "#9BAABD",
+              color: "#A8B5CA",
               gap: "0.5rem",
               textAlign: "center",
             }}
           >
-            <Eye size={32} style={{ color: "#26384B" }} />
+            <Eye size={32} style={{ color: "#263B5B" }} />
             <p style={{ fontSize: "0.85rem", margin: 0 }}>
               Challenge details will appear here
             </p>
@@ -648,129 +766,144 @@ export function Shadow({ user: _user }: ShadowProps) {
           <>
             {/* Task instructions */}
             <section>
-              <h3
-                style={{
-                  fontWeight: 700,
-                  fontSize: "0.95rem",
-                  color: "#F4F7FB",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {selected.title}
-              </h3>
-              <p
-                style={{
-                  fontSize: "0.8rem",
-                  color: "#9BAABD",
-                  whiteSpace: "pre-wrap",
-                  lineHeight: 1.6,
-                  margin: 0,
-                }}
-              >
-                {selected.instructions}
-              </p>
-
-              {/* Starter code toggle */}
-              <button
-                style={{
-                  marginTop: "0.5rem",
-                  fontSize: "0.75rem",
-                  color: "#32DCEB",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.25rem",
-                  padding: 0,
-                }}
-                onClick={() => setShowStarter((s) => !s)}
-              >
-                {showStarter ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                {showStarter ? "Hide starter code" : "Show starter code"}
-              </button>
-              {showStarter && (
-                <pre
+              <div style={{
+                background: "#142440",
+                border: "1px solid #263B5B",
+                borderRadius: "12px",
+                padding: "1rem",
+              }}>
+                <h3
                   style={{
-                    marginTop: "0.5rem",
-                    background: "#080E1B",
-                    border: "1px solid #26384B",
-                    borderRadius: "6px",
-                    padding: "0.75rem",
-                    fontSize: "0.75rem",
-                    color: "#32D583",
-                    fontFamily: "'JetBrains Mono','Fira Code','Courier New',monospace",
-                    whiteSpace: "pre-wrap",
-                    wordBreak: "break-word",
-                    overflowX: "auto",
+                    fontWeight: 700,
+                    fontSize: "0.95rem",
+                    color: "#F8FAFC",
+                    marginBottom: "0.5rem",
+                    margin: "0 0 0.5rem 0",
                   }}
                 >
-                  {selected.starter_code}
-                </pre>
-              )}
+                  {selected.title}
+                </h3>
+                <p
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "#A8B5CA",
+                    whiteSpace: "pre-wrap",
+                    lineHeight: 1.6,
+                    margin: 0,
+                  }}
+                >
+                  {selected.instructions}
+                </p>
+
+                {/* Starter code toggle */}
+                <button
+                  style={{
+                    marginTop: "0.6rem",
+                    fontSize: "0.75rem",
+                    color: "#27C7D9",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.25rem",
+                    padding: 0,
+                  }}
+                  onClick={() => setShowStarter((s) => !s)}
+                >
+                  {showStarter ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                  {showStarter ? "Hide starter code" : "Show starter code"}
+                </button>
+                {showStarter && (
+                  <pre
+                    style={{
+                      marginTop: "0.5rem",
+                      background: "#0B1530",
+                      border: "1px solid #263B5B",
+                      borderRadius: "8px",
+                      padding: "0.75rem",
+                      fontSize: "0.75rem",
+                      color: "#22C55E",
+                      fontFamily: "'JetBrains Mono','Fira Code','Courier New',monospace",
+                      whiteSpace: "pre-wrap",
+                      wordBreak: "break-word",
+                      overflowX: "auto",
+                    }}
+                  >
+                    {selected.starter_code}
+                  </pre>
+                )}
+              </div>
             </section>
 
             {/* Tests */}
             <section>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <FlaskConical size={14} style={{ color: "#32DCEB" }} />
-                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#F4F7FB" }}>
-                  Tests
-                </span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-                {selected.tests.map((t, i) => {
-                  const result = testResults?.[i];
-                  return (
-                    <div
-                      key={i}
-                      style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}
-                    >
-                      {result === undefined ? (
+              <div style={{
+                background: "#142440",
+                border: "1px solid #263B5B",
+                borderRadius: "12px",
+                padding: "1rem",
+              }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  <FlaskConical size={14} style={{ color: "#27C7D9" }} />
+                  <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#F8FAFC" }}>
+                    Tests
+                  </span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+                  {selected.tests.map((t, i) => {
+                    const result = testResults?.[i];
+                    return (
+                      <div
+                        key={i}
+                        style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}
+                      >
+                        {result === undefined ? (
+                          <span
+                            style={{
+                              fontSize: "0.75rem",
+                              color: "#A8B5CA",
+                              flexShrink: 0,
+                              marginTop: "1px",
+                            }}
+                          >
+                            ⬜
+                          </span>
+                        ) : result.passed ? (
+                          <CheckCircle
+                            size={13}
+                            style={{ color: "#22C55E", flexShrink: 0, marginTop: "2px" }}
+                          />
+                        ) : (
+                          <XCircle
+                            size={13}
+                            style={{ color: "#F43F5E", flexShrink: 0, marginTop: "2px" }}
+                          />
+                        )}
                         <span
                           style={{
-                            fontSize: "0.75rem",
-                            color: "#9BAABD",
-                            flexShrink: 0,
-                            marginTop: "1px",
+                            fontSize: "0.78rem",
+                            color:
+                              result === undefined
+                                ? "#A8B5CA"
+                                : result.passed
+                                ? "#22C55E"
+                                : "#F43F5E",
                           }}
                         >
-                          ⬜
+                          {t.description}
                         </span>
-                      ) : result.passed ? (
-                        <CheckCircle
-                          size={13}
-                          style={{ color: "#32D583", flexShrink: 0, marginTop: "2px" }}
-                        />
-                      ) : (
-                        <XCircle
-                          size={13}
-                          style={{ color: "#F06472", flexShrink: 0, marginTop: "2px" }}
-                        />
-                      )}
-                      <span
-                        style={{
-                          fontSize: "0.78rem",
-                          color:
-                            result === undefined
-                              ? "#9BAABD"
-                              : result.passed
-                              ? "#32D583"
-                              : "#F06472",
-                        }}
-                      >
-                        {t.description}
-                      </span>
-                    </div>
-                  );
-                })}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </section>
 
@@ -779,16 +912,19 @@ export function Shadow({ user: _user }: ShadowProps) {
               <section>
                 <div
                   style={{
-                    background: "rgba(17,30,48,0.7)",
-                    border: "1px solid #26384B",
-                    borderRadius: "8px",
+                    background: "#142440",
+                    border: "1px solid #263B5B",
+                    borderRadius: "12px",
                     padding: "0.75rem",
                     textAlign: "center",
                   }}
                 >
+                  <p style={{ fontSize: "0.7rem", color: "#A8B5CA", textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 0.25rem 0", fontWeight: 600 }}>
+                    Score
+                  </p>
                   <AnimatedScore score={score} />
                   {revealedHints.size > 0 && (
-                    <p style={{ fontSize: "0.75rem", color: "#9BAABD", margin: 0 }}>
+                    <p style={{ fontSize: "0.75rem", color: "#A8B5CA", margin: 0 }}>
                       −{revealedHints.size * 5} pts for{" "}
                       {revealedHints.size} hint{revealedHints.size !== 1 ? "s" : ""}
                     </p>
@@ -799,154 +935,182 @@ export function Shadow({ user: _user }: ShadowProps) {
 
             {/* Hints */}
             <section>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <Lightbulb size={14} style={{ color: "#F5B942" }} />
-                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#F4F7FB" }}>
-                  Hints
-                </span>
-              </div>
-              <p style={{ fontSize: "0.72rem", color: "#9BAABD", fontStyle: "italic", margin: "0 0 0.5rem 0" }}>
-                Each hint deducts 5 points from your score
-              </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                {selected.hints.map((hint, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      background: "rgba(17,30,48,0.6)",
-                      border: "1px solid #26384B",
-                      borderRadius: "6px",
-                      padding: "0.6rem 0.75rem",
-                    }}
-                  >
-                    {revealedHints.has(i) ? (
-                      <div>
-                        <div
+              <div style={{
+                background: "#142440",
+                border: "1px solid #263B5B",
+                borderRadius: "12px",
+                padding: "1rem",
+              }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    marginBottom: "0.4rem",
+                  }}
+                >
+                  <Lightbulb size={14} style={{ color: "#F59E0B" }} />
+                  <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#F8FAFC" }}>
+                    Hints
+                  </span>
+                </div>
+                <p style={{ fontSize: "0.72rem", color: "#A8B5CA", fontStyle: "italic", margin: "0 0 0.5rem 0" }}>
+                  Each hint deducts 5 points from your score
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                  {selected.hints.map((hint, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        background: "#0D1933",
+                        border: "1px solid #263B5B",
+                        borderRadius: "8px",
+                        padding: "0.6rem 0.75rem",
+                      }}
+                    >
+                      {revealedHints.has(i) ? (
+                        <div>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "0.4rem",
+                              marginBottom: "0.35rem",
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: "0.72rem",
+                                fontWeight: 600,
+                                color: "#F59E0B",
+                              }}
+                            >
+                              Hint {i + 1}
+                            </span>
+                          </div>
+                          <p style={{ fontSize: "0.78rem", color: "#F59E0B", margin: 0 }}>
+                            {hint}
+                          </p>
+                        </div>
+                      ) : (
+                        <button
                           style={{
                             display: "flex",
                             alignItems: "center",
-                            gap: "0.4rem",
-                            marginBottom: "0.35rem",
+                            justifyContent: "space-between",
+                            width: "100%",
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            padding: 0,
                           }}
+                          onClick={() =>
+                            setRevealedHints((prev) => new Set([...prev, i]))
+                          }
                         >
-                          <span
-                            style={{
-                              fontSize: "0.72rem",
-                              fontWeight: 600,
-                              color: "#F5B942",
-                            }}
-                          >
+                          <span style={{ fontSize: "0.78rem", color: "#F8FAFC" }}>
                             Hint {i + 1}
                           </span>
-                        </div>
-                        <p style={{ fontSize: "0.78rem", color: "#F5B942", margin: 0 }}>
-                          {hint}
-                        </p>
-                      </div>
-                    ) : (
-                      <button
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          width: "100%",
-                          background: "none",
-                          border: "none",
-                          cursor: "pointer",
-                          padding: 0,
-                        }}
-                        onClick={() =>
-                          setRevealedHints((prev) => new Set([...prev, i]))
-                        }
-                      >
-                        <span style={{ fontSize: "0.78rem", color: "#F4F7FB" }}>
-                          Hint {i + 1}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: "0.7rem",
-                            color: "#F06472",
-                            background: "rgba(240,100,114,0.1)",
-                            border: "1px solid rgba(240,100,114,0.25)",
-                            borderRadius: "4px",
-                            padding: "0.1rem 0.4rem",
-                          }}
-                        >
-                          −5 pts
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                ))}
+                          <span
+                            style={{
+                              fontSize: "0.7rem",
+                              color: "#F43F5E",
+                              backgroundColor: "rgba(244,63,94,0.1)",
+                              border: "1px solid rgba(244,63,94,0.25)",
+                              borderRadius: "4px",
+                              padding: "0.1rem 0.4rem",
+                            }}
+                          >
+                            −5 pts
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             </section>
 
             {/* AI Ask */}
             <section>
-              <hr style={{ border: "none", borderTop: "1px solid #26384B", marginBottom: "0.75rem" }} />
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.4rem",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <Bot size={14} style={{ color: "#438BFF" }} />
-                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#F4F7FB" }}>
-                  Ask AI
-                </span>
-              </div>
-              <textarea
-                className="field"
-                rows={3}
-                placeholder="Ask a question about this challenge..."
-                value={aiQuestion}
-                onChange={(e) => setAiQuestion(e.target.value)}
-                style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}
-              />
-              <button
-                className="btn"
-                style={{ width: "100%", fontSize: "0.8rem", justifyContent: "center" }}
-                disabled={aiLoading || !aiQuestion.trim()}
-                onClick={askAI}
-              >
-                {aiLoading ? (
-                  <Loader2 size={13} className="animate-spin" />
-                ) : (
-                  <Bot size={13} />
-                )}
-                Ask AI
-              </button>
-              {aiAnswer && (
+              <div style={{
+                background: "#142440",
+                border: "1px solid #263B5B",
+                borderRadius: "12px",
+                padding: "1rem",
+              }}>
                 <div
                   style={{
-                    marginTop: "0.75rem",
-                    background: "rgba(67,139,255,0.08)",
-                    border: "1px solid rgba(67,139,255,0.2)",
-                    borderRadius: "8px",
-                    padding: "0.75rem",
-                    fontSize: "0.8rem",
-                    color: "#F4F7FB",
-                    lineHeight: 1.6,
-                    whiteSpace: "pre-wrap",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    marginBottom: "0.75rem",
                   }}
                 >
-                  {aiAnswer}
+                  <Bot size={14} style={{ color: "#4169F5" }} />
+                  <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#F8FAFC" }}>
+                    Ask AI
+                  </span>
                 </div>
-              )}
+                <textarea
+                  className="field"
+                  rows={3}
+                  placeholder="Ask a question about this challenge..."
+                  value={aiQuestion}
+                  onChange={(e) => setAiQuestion(e.target.value)}
+                  style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}
+                />
+                <button
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "0.4rem",
+                    width: "100%",
+                    padding: "0.45rem 1rem",
+                    borderRadius: "8px",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                    cursor: aiLoading || !aiQuestion.trim() ? "not-allowed" : "pointer",
+                    opacity: aiLoading || !aiQuestion.trim() ? 0.5 : 1,
+                    background: "#4169F5",
+                    color: "#F8FAFC",
+                    border: "none",
+                    transition: "all 0.2s",
+                  }}
+                  disabled={aiLoading || !aiQuestion.trim()}
+                  onClick={askAI}
+                >
+                  {aiLoading ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <Bot size={13} />
+                  )}
+                  Ask AI
+                </button>
+                {aiAnswer && (
+                  <div
+                    style={{
+                      marginTop: "0.75rem",
+                      backgroundColor: "rgba(65,105,245,0.08)",
+                      border: "1px solid rgba(65,105,245,0.2)",
+                      borderRadius: "8px",
+                      padding: "0.75rem",
+                      fontSize: "0.8rem",
+                      color: "#F8FAFC",
+                      lineHeight: 1.6,
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {aiAnswer}
+                  </div>
+                )}
+              </div>
             </section>
           </>
         )}
       </aside>
-    </div>
+    </motion.div>
   );
 }
 
