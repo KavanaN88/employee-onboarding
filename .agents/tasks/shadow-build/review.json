@@ -1,0 +1,12 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "file": "frontend/src/App.tsx",
+      "issue": "The 'shadow' nav item has roles: [\"employee\"] only. The sidebar filters items by role, so HR users never see 'Project Shadow' in their sidebar and cannot reach AdminShadow.tsx. All HR admin backend endpoints exist and are correctly guarded, but the UI provides no navigation path to them for the hr role.",
+      "fix": "Change the shadow nav item definition to roles: [\"employee\", \"hr\"]: { key: \"shadow\", label: \"Project Shadow\", icon: <Eye size={18} />, roles: [\"employee\", \"hr\"] }"
+    }
+  ],
+  "reviewDoc": "c:\\Users\\kavan\\Downloads\\readiness-lab\\readiness-lab\\.agents\\tasks\\shadow-build\\review.md"
+}

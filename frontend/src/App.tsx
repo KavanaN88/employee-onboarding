@@ -66,7 +66,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     section: "INTELLIGENCE",
     items: [
-      { key: "shadow",    label: "Project Shadow",     icon: <Eye size={18} />,             roles: ["employee"] },
+      { key: "shadow",    label: "Project Shadow",     icon: <Eye size={18} />,             roles: ["employee", "hr"] },
       { key: "fail",      label: "Failure Simulator",  icon: <AlertTriangle size={18} />,   roles: ["employee"] },
       { key: "twin",      label: "Skills & Digital Twin", icon: <Network size={18} />,      roles: ["employee", "manager", "hr"] },
       { key: "skills",    label: "Skills Development", icon: <GraduationCap size={18} />,   roles: ["employee", "manager"] },
