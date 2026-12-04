@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { api, User } from "./api";
 import { Login } from "./pages/Login";
+import Welcome from "./pages/Welcome";
 import { Dashboard, Onboarding, Notifications } from "./pages/Basic";
 import { Failure, Twin, Skills } from "./pages/Lab";
 import { Work, Recruitment, Reverse, Assistant } from "./pages/Work";
@@ -982,6 +984,7 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const navigate = useNavigate();
 
   // Auth bootstrap
   useEffect(() => {
@@ -1015,6 +1018,12 @@ export default function App() {
   const signOut = () => {
     localStorage.clear();
     setUser(null);
+    navigate("/");
+  };
+
+  const handleLogin = (u: User) => {
+    setUser(u);
+    navigate("/dashboard");
   };
 
   if (!ready) {
@@ -1042,8 +1051,42 @@ export default function App() {
     );
   }
 
-  if (!user) return <Login onLogin={setUser} />;
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route path="/" element={<Welcome />} />
+      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login onLogin={handleLogin} />} />
+      
+      {/* Protected routes */}
+      <Route path="/dashboard" element={user ? <AuthenticatedShell user={user} page={page} setPage={setPage} signOut={signOut} sidebarCollapsed={sidebarCollapsed} setSidebarCollapsed={setSidebarCollapsed} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} unreadCount={unreadCount} /> : <Navigate to="/login" replace />} />
+      <Route path="/*" element={user ? <AuthenticatedShell user={user} page={page} setPage={setPage} signOut={signOut} sidebarCollapsed={sidebarCollapsed} setSidebarCollapsed={setSidebarCollapsed} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} unreadCount={unreadCount} /> : <Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
 
+// ─── Authenticated Shell ──────────────────────────────────────────────────────
+
+function AuthenticatedShell({
+  user,
+  page,
+  setPage,
+  signOut,
+  sidebarCollapsed,
+  setSidebarCollapsed,
+  mobileOpen,
+  setMobileOpen,
+  unreadCount,
+}: {
+  user: User;
+  page: string;
+  setPage: (p: string) => void;
+  signOut: () => void;
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (v: boolean | ((prev: boolean) => boolean)) => void;
+  mobileOpen: boolean;
+  setMobileOpen: (v: boolean | ((prev: boolean) => boolean)) => void;
+  unreadCount: number;
+}) {
   // Page routing map
   const renderPage = () => {
     switch (page) {
