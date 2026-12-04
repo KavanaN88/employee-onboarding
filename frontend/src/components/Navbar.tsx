@@ -21,7 +21,7 @@ function HexLogo() {
         <line x1="13.5" y1="19.5" x2="10" y2="21.5" stroke="#365FE8" strokeWidth="1.3" />
       </svg>
       <span style={{ fontWeight: 800, fontSize: 18, color: "#0B1733", letterSpacing: "-0.3px" }}>
-        READINESS LAB
+        NEXO
       </span>
     </div>
   );
@@ -31,7 +31,7 @@ const NAV_LINKS = [
   { label: "Home", to: "/" },
   { label: "About Us", to: "/about" },
   { label: "Careers", to: "/careers" },
-  { label: "Life at Company", to: "/life-at-company" },
+  { label: "Life at NEXO", to: "/life-at-nexo" },
   { label: "Resources", to: "/resources" },
   { label: "Contact", to: "/contact" },
 ];

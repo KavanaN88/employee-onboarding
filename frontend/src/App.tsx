@@ -185,7 +185,7 @@ function Sidebar({
       style={{
         width: sidebarWidth,
         minWidth: sidebarWidth,
-        background: "#0B1423",
+        background: "#0B1733",
         borderRight: "1px solid #26384B",
         display: "flex",
         flexDirection: "column",
@@ -220,7 +220,7 @@ function Sidebar({
                 textOverflow: "ellipsis",
               }}
             >
-              Readiness Lab
+              NEXO
             </div>
             <div
               style={{
@@ -231,7 +231,7 @@ function Sidebar({
                 textOverflow: "ellipsis",
               }}
             >
-              Nimbus Dynamics
+              Readiness Lab
             </div>
           </div>
         )}
@@ -512,7 +512,7 @@ function Sidebar({
               <div
                 style={{
                   width: 280,
-                  background: "#0B1423",
+                  background: "#0B1733",
                   borderRight: "1px solid #26384B",
                   display: "flex",
                   flexDirection: "column",
@@ -537,10 +537,10 @@ function Sidebar({
                     <div
                       style={{ fontWeight: 700, fontSize: 14, color: "#F4F7FB" }}
                     >
-                      Readiness Lab
+                      NEXO
                     </div>
                     <div style={{ fontSize: 11, color: "#9BAABD" }}>
-                      Nimbus Dynamics
+                      Readiness Lab
                     </div>
                   </div>
                   <button
@@ -779,7 +779,7 @@ function TopBar({
           minWidth: 0,
         }}
       >
-        <span style={{ color: "#9BAABD" }}>Readiness Lab</span>
+        <span style={{ color: "#9BAABD" }}>NEXO</span>
         <ChevronRight size={13} style={{ color: "#26384B", flexShrink: 0 }} />
         <span style={{ color: "#F4F7FB", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {getPageLabel(page)}
@@ -1034,7 +1034,7 @@ export default function App() {
 
   if (!ready) {
     // On public routes, don't block render waiting for auth check
-    const publicPaths = ["/", "/about", "/careers", "/life-at-company", "/resources", "/contact", "/register"];
+    const publicPaths = ["/", "/about", "/careers", "/life-at-company", "/life-at-nexo", "/resources", "/contact", "/register"];
     const isPublic = publicPaths.includes(window.location.pathname);
     if (!isPublic) {
       return (
@@ -1069,6 +1069,7 @@ export default function App() {
       <Route path="/about" element={<AboutUs />} />
       <Route path="/careers" element={<Careers />} />
       <Route path="/life-at-company" element={<LifeAtCompany />} />
+      <Route path="/life-at-nexo" element={<LifeAtCompany />} />
       <Route path="/resources" element={<Resources />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/register" element={<Register />} />
@@ -1146,9 +1147,32 @@ function AuthenticatedShell({
         display: "flex",
         height: "100vh",
         overflow: "hidden",
+        position: "relative",
         background: "#080E1B",
       }}
     >
+      {/* Building background image with dark overlay */}
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 0,
+          backgroundImage: "url('/images/nexo-building.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center right",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 1,
+          background: "rgba(8, 14, 27, 0.82)",
+        }}
+      />
+      {/* All content sits above the background */}
+      <div style={{ position: "relative", zIndex: 2, display: "flex", width: "100%", height: "100%", overflow: "hidden" }}>
       <Sidebar
         user={user}
         page={page}
@@ -1199,6 +1223,7 @@ function AuthenticatedShell({
           </AnimatePresence>
         </main>
       </div>
+      </div>{/* end zIndex wrapper */}
     </div>
   );
 }

@@ -267,10 +267,10 @@ export function Login({ onLogin }: { onLogin: (u: User) => void }) {
                     letterSpacing: "-0.02em",
                   }}
                 >
-                  Readiness Lab
+                  NEXO
                 </div>
                 <div style={{ fontSize: "0.8rem", color: "#9BAABD", marginTop: "0.25rem" }}>
-                  Nimbus Dynamics — Intelligent Employee Platform
+                  Intelligent Employee Readiness Lab
                 </div>
               </div>
             </div>

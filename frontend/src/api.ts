@@ -12,3 +12,38 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data as T;
 }
 export const download = async (path: string, name: string) => { const b = await api<Blob>(path); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); };
+
+export type JobListing = {
+  id: number; title: string; department: string; description: string;
+  skills: string[]; experience: string; employment_type: string; location: string;
+};
+
+export type DepartmentItem = {
+  id: number; code: string; name: string; description: string;
+};
+
+export async function fetchJobs(): Promise<JobListing[]> {
+  const r = await fetch("/api/jobs");
+  if (!r.ok) throw new Error("Failed to load jobs");
+  return r.json();
+}
+
+export async function fetchDepartments(): Promise<DepartmentItem[]> {
+  const r = await fetch("/api/departments");
+  if (!r.ok) throw new Error("Failed to load departments");
+  return r.json();
+}
+
+export async function submitContact(payload: {
+  name: string; email: string; subject: string; message: string;
+}): Promise<void> {
+  const r = await fetch("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}));
+    throw new Error((data as any).detail ?? "Submission failed");
+  }
+}

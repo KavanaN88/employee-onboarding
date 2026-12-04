@@ -27,6 +27,48 @@ def run():
     db.add_all([m.TrainingModule(skill="Docker", title="Docker fundamentals", description="Images, containers, volumes and networks.", kind="course"), m.TrainingModule(skill="Docker", title="Container configuration exercise", description="Fix a compose file so two services communicate.", kind="exercise")])
     db.add_all([m.WorkTask(title="Fix order-total rounding bug", assignee_id=dev.id, assigner_id=mg.id, priority="high", due=date.today() + timedelta(days=2)), m.WorkTask(title="Add GET /orders/{id} endpoint", assignee_id=dev.id, assigner_id=mg.id, due=date.today() + timedelta(days=5))])
     db.add_all([m.OrgIssue(title="Leave approval steps conflict between Handbook and HR memo", evidence="Two documents name different approvers", severity="high", process="Leave"), m.OrgIssue(title="Docker setup guide is outdated", evidence="Referenced in 4 employee questions", severity="medium", process="Onboarding")])
-    db.add(m.Notification(user_id=dev.id, title="Welcome to Nimbus Dynamics", body="Start with your onboarding checklist.")); db.commit(); db.close()
+    db.add(m.Notification(user_id=dev.id, title="Welcome to Nimbus Dynamics", body="Start with your onboarding checklist.")); db.commit()
+    seed_jobs(db)
+    db.close()
     print("Seeded. Logins: hr@demo.io / manager@demo.io / dev@demo.io  password Demo@1234")
 if __name__ == "__main__": run()
+
+def seed_jobs(db):
+    if db.query(m.JobOpening).count() > 0:
+        return
+    jobs = [
+        m.JobOpening(title="Senior Frontend Developer", department="Frontend Engineering",
+            description="Build and maintain high-performance React applications for NEXO's digital platform.",
+            skills=["React", "TypeScript", "Tailwind CSS"], experience="4+ years",
+            employment_type="Full-time", location="London, UK"),
+        m.JobOpening(title="AI/ML Engineer", department="AI & Machine Learning",
+            description="Design and deploy machine learning models for intelligent automation.",
+            skills=["Python", "TensorFlow", "PyTorch"], experience="3+ years",
+            employment_type="Full-time", location="London, UK"),
+        m.JobOpening(title="Data Analyst", department="Data Science & Analytics",
+            description="Analyse complex datasets to drive business decisions and reporting.",
+            skills=["SQL", "Python", "Power BI"], experience="2+ years",
+            employment_type="Full-time", location="Remote"),
+        m.JobOpening(title="DevOps Engineer", department="Platform & DevOps",
+            description="Manage CI/CD pipelines and cloud infrastructure for high availability.",
+            skills=["AWS", "Docker", "Kubernetes", "CI/CD"], experience="3+ years",
+            employment_type="Full-time", location="London, UK"),
+        m.JobOpening(title="HR Manager", department="People Operations",
+            description="Lead talent acquisition, employee relations, and HR policy implementation.",
+            skills=["Talent Acquisition", "Employee Relations"], experience="5+ years",
+            employment_type="Full-time", location="London, UK"),
+        m.JobOpening(title="Cybersecurity Analyst", department="Cybersecurity",
+            description="Monitor, detect, and respond to security threats across NEXO infrastructure.",
+            skills=["Threat Analysis", "SIEM", "Incident Response"], experience="3+ years",
+            employment_type="Full-time", location="London, UK"),
+        m.JobOpening(title="Marketing Executive", department="Marketing & Sales",
+            description="Drive digital marketing campaigns and grow NEXO's brand presence.",
+            skills=["Digital Marketing", "SEO", "Content Strategy"], experience="2+ years",
+            employment_type="Full-time", location="Hybrid"),
+        m.JobOpening(title="Research Scientist", department="Research & Development",
+            description="Conduct applied research and prototype next-generation technology solutions.",
+            skills=["Innovation", "Prototyping", "Applied Research"], experience="5+ years",
+            employment_type="Full-time", location="London, UK"),
+    ]
+    db.add_all(jobs)
+    db.commit()

@@ -59,6 +59,11 @@ class OrgFeedbackIn(BaseModel): topic: str; text: str
 def org_feedback(b: OrgFeedbackIn, db: Session = Depends(get_db), u=Depends(current_user)):
     db.add(m.Feedback(user_id=u.id, topic=b.topic, text=b.text)); db.commit(); return {"ok": True}
 
+@r.get("/departments")
+def list_departments(db: Session = Depends(get_db)):
+    return [{"id": d.id, "code": d.code, "name": d.name, "description": d.description}
+            for d in db.query(m.Department).order_by(m.Department.name)]
+
 @r.get("/org/issues")
 def issues(db: Session = Depends(get_db), u=Depends(require("hr"))):
     return [{"id": i.id, "title": i.title, "evidence": i.evidence, "severity": i.severity, "process": i.process, "status": i.status, "reviewer_id": i.reviewer_id} for i in db.query(m.OrgIssue)]

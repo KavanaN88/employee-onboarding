@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Navbar from '../components/Navbar';
 import { motion } from 'framer-motion';
+import { submitContact } from '../api';
 
 type FormState = {
   name: string;
@@ -12,14 +13,25 @@ type FormState = {
 export default function Contact() {
   const [form, setForm] = useState<FormState>({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
+    setError('');
+    setLoading(true);
+    try {
+      await submitContact(form);
+      setSubmitted(true);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to send. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   const inputStyle: React.CSSProperties = {
@@ -283,6 +295,7 @@ export default function Contact() {
 
                 <button
                   type="submit"
+                  disabled={loading}
                   style={{
                     background: '#365FE8',
                     color: '#ffffff',
@@ -291,13 +304,17 @@ export default function Contact() {
                     padding: '14px 24px',
                     fontSize: '0.9375rem',
                     fontWeight: 600,
-                    cursor: 'pointer',
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    opacity: loading ? 0.7 : 1,
                     transition: 'background 150ms',
                     width: '100%',
                   }}
                 >
-                  Send Message
+                  {loading ? 'Sending…' : 'Send Message'}
                 </button>
+                {error && (
+                  <p style={{ color: '#EF4444', fontSize: '0.875rem', margin: 0 }}>{error}</p>
+                )}
               </form>
             )}
           </motion.div>

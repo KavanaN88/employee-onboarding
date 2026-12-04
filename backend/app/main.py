@@ -3,9 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .db import Base, engine
 from . import auth, lab, work, hr, assistant
+from .routers import contact, jobs
 Base.metadata.create_all(engine)
 app = FastAPI(title="Intelligent Employee Readiness Lab API", description="Demo data is sample data; evaluators are mock/rule-based unless noted.")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","), allow_methods=["*"], allow_headers=["*"])
-for mod in (auth, lab, work, hr, assistant): app.include_router(mod.r)
+for mod in (auth, lab, work, hr, assistant, contact, jobs): app.include_router(mod.r)
 @app.get("/api/health")
 def health(): return {"ok": True}

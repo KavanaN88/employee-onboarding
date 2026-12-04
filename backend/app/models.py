@@ -53,3 +53,15 @@ class ChatMessage(Base):
     __tablename__ = "chat_messages"; id = pk(); user_id = fk("users.id"); role = Column(String(10)); text = Column(Text); sources = Column(JSON); created_at = Column(DateTime, default=now)
 class AuditLog(Base):
     __tablename__ = "audit_logs"; id = pk(); user_id = fk("users.id"); action = Column(String(80)); detail = Column(Text); created_at = Column(DateTime, default=now)
+
+class ContactMessage(Base):
+    __tablename__ = "contact_messages"
+    id = pk(); name = Column(String(100)); email = Column(String(120))
+    subject = Column(String(200)); message = Column(Text); created_at = Column(DateTime, default=now)
+
+class JobOpening(Base):
+    __tablename__ = "job_openings"
+    id = pk(); title = Column(String(150)); department = Column(String(80))
+    description = Column(Text); skills = Column(JSON); experience = Column(String(80))
+    employment_type = Column(String(40), default="Full-time"); location = Column(String(100))
+    is_active = Column(Boolean, default=True); created_at = Column(DateTime, default=now)

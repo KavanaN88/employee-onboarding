@@ -1,6 +1,8 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import { fetchJobs, JobListing } from "../api";
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 const NAVY = "#0B1630";
@@ -57,15 +59,15 @@ function IconCulture() {
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
-const JOBS = [
-  { title: "Senior Frontend Developer", dept: "Software Development", type: "Full-time", level: "Senior", desc: "Build and maintain high-performance React applications for NEXO's digital platform.", skills: ["React", "TypeScript", "Tailwind CSS"] },
-  { title: "AI/ML Engineer", dept: "AI & Machine Learning", type: "Full-time", level: "Mid-Senior", desc: "Design and deploy machine learning models for intelligent automation and insights.", skills: ["Python", "TensorFlow", "PyTorch"] },
-  { title: "Data Analyst", dept: "Data Science & Analytics", type: "Full-time", level: "Mid", desc: "Analyze complex datasets to drive business decisions and reporting.", skills: ["SQL", "Python", "Power BI"] },
-  { title: "DevOps Engineer", dept: "Cloud & DevOps", type: "Full-time", level: "Mid", desc: "Manage CI/CD pipelines and cloud infrastructure for high availability.", skills: ["AWS", "Docker", "Kubernetes", "CI/CD"] },
-  { title: "HR Manager", dept: "Human Resources", type: "Full-time", level: "Senior", desc: "Lead talent acquisition, employee relations, and HR policy implementation.", skills: ["Talent Acquisition", "Employee Relations"] },
-  { title: "Cybersecurity Analyst", dept: "Cybersecurity", type: "Full-time", level: "Mid", desc: "Monitor, detect, and respond to security threats across NEXO infrastructure.", skills: ["Threat Analysis", "SIEM", "Incident Response"] },
-  { title: "Marketing Executive", dept: "Marketing & Sales", type: "Full-time", level: "Entry-Mid", desc: "Drive digital marketing campaigns and grow NEXO's brand presence.", skills: ["Digital Marketing", "SEO", "Content Strategy"] },
-  { title: "Research Scientist", dept: "R&D", type: "Full-time", level: "Senior", desc: "Conduct applied research and prototype next-generation technology solutions.", skills: ["Innovation", "Prototyping", "Applied Research"] },
+const FALLBACK_JOBS: JobListing[] = [
+  { id: 1, title: "Senior Frontend Developer", department: "Software Development", employment_type: "Full-time", experience: "Senior", description: "Build and maintain high-performance React applications for NEXO's digital platform.", skills: ["React", "TypeScript", "Tailwind CSS"], location: "London" },
+  { id: 2, title: "AI/ML Engineer", department: "AI & Machine Learning", employment_type: "Full-time", experience: "Mid-Senior", description: "Design and deploy machine learning models for intelligent automation and insights.", skills: ["Python", "TensorFlow", "PyTorch"], location: "London" },
+  { id: 3, title: "Data Analyst", department: "Data Science & Analytics", employment_type: "Full-time", experience: "Mid", description: "Analyze complex datasets to drive business decisions and reporting.", skills: ["SQL", "Python", "Power BI"], location: "London" },
+  { id: 4, title: "DevOps Engineer", department: "Cloud & DevOps", employment_type: "Full-time", experience: "Mid", description: "Manage CI/CD pipelines and cloud infrastructure for high availability.", skills: ["AWS", "Docker", "Kubernetes", "CI/CD"], location: "Remote" },
+  { id: 5, title: "HR Manager", department: "Human Resources", employment_type: "Full-time", experience: "Senior", description: "Lead talent acquisition, employee relations, and HR policy implementation.", skills: ["Talent Acquisition", "Employee Relations"], location: "London" },
+  { id: 6, title: "Cybersecurity Analyst", department: "Cybersecurity", employment_type: "Full-time", experience: "Mid", description: "Monitor, detect, and respond to security threats across NEXO infrastructure.", skills: ["Threat Analysis", "SIEM", "Incident Response"], location: "London" },
+  { id: 7, title: "Marketing Executive", department: "Marketing & Sales", employment_type: "Full-time", experience: "Entry-Mid", description: "Drive digital marketing campaigns and grow NEXO's brand presence.", skills: ["Digital Marketing", "SEO", "Content Strategy"], location: "Hybrid" },
+  { id: 8, title: "Research Scientist", department: "R&D", employment_type: "Full-time", experience: "Senior", description: "Conduct applied research and prototype next-generation technology solutions.", skills: ["Innovation", "Prototyping", "Applied Research"], location: "London" },
 ];
 
 const BENEFITS = [
@@ -77,8 +79,9 @@ const BENEFITS = [
 
 // ─── Job Card ─────────────────────────────────────────────────────────────────
 
-function JobCard({ job, index }: { job: typeof JOBS[0]; index: number }) {
-  const levelColor = job.level.includes("Senior") ? PURPLE : job.level === "Mid" || job.level === "Mid-Senior" ? BLUE : "#2AA77B";
+function JobCard({ job, index }: { job: JobListing; index: number }) {
+  const level = job.experience;
+  const levelColor = level.toLowerCase().includes("senior") ? PURPLE : (level.toLowerCase().includes("mid") ? BLUE : "#2AA77B");
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -98,13 +101,13 @@ function JobCard({ job, index }: { job: typeof JOBS[0]; index: number }) {
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
         <h3 style={{ fontWeight: 700, color: MAINTEXT, fontSize: 16, margin: 0 }}>{job.title}</h3>
-        <span style={{ fontSize: 11, fontWeight: 700, color: "#2AA77B", backgroundColor: "rgba(42,167,123,0.1)", borderRadius: 20, padding: "3px 10px", whiteSpace: "nowrap" }}>{job.type}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#2AA77B", backgroundColor: "rgba(42,167,123,0.1)", borderRadius: 20, padding: "3px 10px", whiteSpace: "nowrap" }}>{job.employment_type}</span>
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 11, fontWeight: 600, color: BLUE, backgroundColor: LIGHTBLUE, borderRadius: 20, padding: "3px 10px" }}>{job.dept}</span>
-        <span style={{ fontSize: 11, fontWeight: 600, color: levelColor, backgroundColor: `${levelColor}18`, borderRadius: 20, padding: "3px 10px" }}>{job.level}</span>
+        <span style={{ fontSize: 11, fontWeight: 600, color: BLUE, backgroundColor: LIGHTBLUE, borderRadius: 20, padding: "3px 10px" }}>{job.department}</span>
+        <span style={{ fontSize: 11, fontWeight: 600, color: levelColor, backgroundColor: `${levelColor}18`, borderRadius: 20, padding: "3px 10px" }}>{job.experience}</span>
       </div>
-      <p style={{ fontSize: 13, color: SECONDARYTEXT, lineHeight: 1.6, margin: 0 }}>{job.desc}</p>
+      <p style={{ fontSize: 13, color: SECONDARYTEXT, lineHeight: 1.6, margin: 0 }}>{job.description}</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         {job.skills.map(s => (
           <span key={s} style={{ fontSize: 11, fontWeight: 500, color: SECONDARYTEXT, backgroundColor: LIGHTBG, border: "1px solid rgba(0,0,0,0.07)", borderRadius: 6, padding: "3px 8px" }}>{s}</span>
@@ -135,6 +138,20 @@ function JobCard({ job, index }: { job: typeof JOBS[0]; index: number }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function Careers() {
+  const [jobs, setJobs] = useState<JobListing[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchJobs()
+      .then((data) => {
+        setJobs(data.length > 0 ? data : FALLBACK_JOBS);
+      })
+      .catch(() => {
+        setJobs(FALLBACK_JOBS);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div style={{ fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", color: MAINTEXT, backgroundColor: "#ffffff" }}>
       <Navbar />
@@ -200,9 +217,13 @@ export default function Careers() {
             <p style={{ fontSize: 16, color: SECONDARYTEXT, maxWidth: 540 }}>Explore current opportunities across all departments. We look for driven, curious minds ready to shape the future.</p>
           </motion.div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 20 }}>
-            {JOBS.map((job, i) => (
-              <JobCard key={job.title} job={job} index={i} />
-            ))}
+            {loading ? (
+              <p style={{ color: SECONDARYTEXT, gridColumn: "1 / -1" }}>Loading…</p>
+            ) : (
+              jobs.map((job, i) => (
+                <JobCard key={job.id} job={job} index={i} />
+              ))
+            )}
           </div>
         </div>
       </section>

@@ -49,8 +49,8 @@ function IconGrowth() {
 const FEATURES = [
   {
     icon: <IconAI />,
-    label: "AI-Powered Intelligence",
-    desc: "Smart employee skill evaluation and analysis",
+    label: "Technology",
+    desc: "Cutting-edge AI and digital infrastructure",
   },
   {
     icon: <IconInnovation />,
@@ -59,13 +59,13 @@ const FEATURES = [
   },
   {
     icon: <IconPeople />,
-    label: "People First",
+    label: "People-First",
     desc: "Empowering employees to reach their potential",
   },
   {
     icon: <IconGrowth />,
-    label: "Continuous Growth",
-    desc: "Personalized learning and career development",
+    label: "Sustainability",
+    desc: "Long-term growth built on responsible practices",
   },
 ];
 
@@ -140,7 +140,7 @@ export default function Welcome() {
                   textTransform: "uppercase",
                 }}
               >
-                WELCOME TO READINESS LAB
+                WELCOME TO NEXO
               </span>
             </div>
 
@@ -155,7 +155,7 @@ export default function Welcome() {
               }}
             >
               <span style={{ color: "#ffffff", display: "block" }}>
-                Building Skills.
+                Building Tomorrow,
               </span>
               <span
                 style={{
@@ -166,7 +166,7 @@ export default function Welcome() {
                   backgroundClip: "text",
                 }}
               >
-                Empowering People.
+                Together.
               </span>
             </h1>
 
@@ -180,9 +180,7 @@ export default function Welcome() {
                 maxWidth: 480,
               }}
             >
-              An intelligent employee readiness platform designed to evaluate
-              skills, identify capability gaps, and empower employees through
-              AI-driven assessments and personalized learning.
+              An intelligent employee readiness platform. NEXO empowers organizations to evaluate skills, close capability gaps, and develop talent through AI-driven assessments.
             </p>
 
             {/* Buttons */}
