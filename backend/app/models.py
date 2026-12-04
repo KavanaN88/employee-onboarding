@@ -1,5 +1,6 @@
 from datetime import datetime
 from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, JSON, Date
+from sqlalchemy.orm import relationship
 from .db import Base
 now = datetime.utcnow
 def pk(): return Column(Integer, primary_key=True)
@@ -117,3 +118,22 @@ class TwinAnalysis(Base):
     ai_summary = Column(Text, default="")
     recommended_paths = Column(JSON, default=[])
     analyzed_at = Column(DateTime, default=datetime.utcnow)
+
+class CopilotConversation(Base):
+    __tablename__ = "copilot_conversations"
+    id = Column(Integer, primary_key=True, index=True)
+    employee_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), default="New Conversation")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    messages = relationship("CopilotMessage", back_populates="conversation", cascade="all, delete-orphan")
+
+class CopilotMessage(Base):
+    __tablename__ = "copilot_messages"
+    id = Column(Integer, primary_key=True, index=True)
+    conversation_id = Column(Integer, ForeignKey("copilot_conversations.id"), nullable=False)
+    sender = Column(String(10), nullable=False)  # "user" or "ai"
+    content = Column(Text, nullable=False)
+    message_type = Column(String(20), default="text")  # text, code, error
+    created_at = Column(DateTime, default=datetime.utcnow)
+    conversation = relationship("CopilotConversation", back_populates="messages")

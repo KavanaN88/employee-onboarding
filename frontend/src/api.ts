@@ -58,3 +58,14 @@ export const submitSelfAssessment = (skills: any[]) =>
 export const getSelfAssessment = () => api<any>('/twin/self-assessment');
 export const runTwinAnalysis = () => api<any>('/twin/analyze', { method: 'POST' });
 export const getTwinAnalysis = () => api<any>('/twin/analysis');
+
+export const getCopilotConversations = () => api<any[]>('/copilot/conversations');
+export const createConversation = (title?: string) =>
+  api<any>('/copilot/conversations', { method: 'POST', body: { title: title || 'New Conversation' } });
+export const getConversation = (id: number) => api<any>(`/copilot/conversations/${id}`);
+export const renameConversation = (id: number, title: string) =>
+  api<any>(`/copilot/conversations/${id}`, { method: 'PATCH', body: { title } });
+export const deleteConversation = (id: number) =>
+  api<any>(`/copilot/conversations/${id}`, { method: 'DELETE' });
+export const sendCopilotMessage = (conversationId: number, content: string) =>
+  api<any>(`/copilot/conversations/${conversationId}/messages`, { method: 'POST', body: { content } });

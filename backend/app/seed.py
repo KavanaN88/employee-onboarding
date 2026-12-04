@@ -73,6 +73,7 @@ def run():
     seed_jobs(db)
     seed_shadow(db)
     seed_twin_data(db)
+    seed_copilot(db)
     db.close()
     print("Seeded. Logins: hr@demo.io / manager@demo.io / dev@demo.io  password Demo@1234")
 
@@ -652,5 +653,75 @@ def seed_twin_data(db):
         db.add(analysis)
 
     db.commit()
+
+
+def seed_copilot(db):
+    """Seed a sample copilot conversation for dev@demo.io."""
+    dev = db.query(m.User).filter_by(email="dev@demo.io").first()
+    if not dev:
+        return
+    # Skip if already seeded
+    if db.query(m.CopilotConversation).filter_by(employee_id=dev.id).count() > 0:
+        return
+    from datetime import datetime
+    conv = m.CopilotConversation(
+        employee_id=dev.id,
+        title="Getting Started with Docker",
+        created_at=datetime.utcnow(),
+        updated_at=datetime.utcnow(),
+    )
+    db.add(conv)
+    db.flush()
+    messages = [
+        m.CopilotMessage(
+            conversation_id=conv.id,
+            sender="user",
+            content="Can you explain Docker containers to me? I'm a backend developer new to containers.",
+            message_type="text",
+        ),
+        m.CopilotMessage(
+            conversation_id=conv.id,
+            sender="ai",
+            content=(
+                "Great question! Docker containers are lightweight, portable units that package your application "
+                "and all its dependencies together.\n\n"
+                "**Key concepts:**\n"
+                "- **Image**: A blueprint for a container (like a class in OOP)\n"
+                "- **Container**: A running instance of an image (like an object)\n"
+                "- **Dockerfile**: Instructions to build an image\n\n"
+                "Here's a simple Dockerfile for a Python app:\n"
+                "```dockerfile\nFROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\n"
+                "RUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"main.py\"]\n```\n\n"
+                "The main benefit is consistency — it runs the same way everywhere, from your laptop to production."
+            ),
+            message_type="text",
+        ),
+        m.CopilotMessage(
+            conversation_id=conv.id,
+            sender="user",
+            content="How do I connect two containers together, like a web app and a database?",
+            message_type="text",
+        ),
+        m.CopilotMessage(
+            conversation_id=conv.id,
+            sender="ai",
+            content=(
+                "You use **Docker Compose** to run multiple containers that can communicate with each other.\n\n"
+                "Here's an example `docker-compose.yml` for a FastAPI app + PostgreSQL:\n"
+                "```yaml\nversion: '3.8'\nservices:\n  api:\n    build: .\n    ports:\n      - '8000:8000'\n"
+                "    environment:\n      DATABASE_URL: postgresql://user:pass@db:5432/mydb\n    depends_on:\n      - db\n"
+                "  db:\n    image: postgres:15\n    environment:\n      POSTGRES_USER: user\n      POSTGRES_PASSWORD: pass\n"
+                "      POSTGRES_DB: mydb\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n"
+                "volumes:\n  pgdata:\n```\n\n"
+                "**Key point:** Containers reach each other by **service name** (e.g., `db`), not `localhost`. "
+                "That's why the DATABASE_URL uses `db` as the host.\n\n"
+                "Run with: `docker compose up`"
+            ),
+            message_type="text",
+        ),
+    ]
+    db.add_all(messages)
+    db.commit()
+
 
 if __name__ == "__main__": run()

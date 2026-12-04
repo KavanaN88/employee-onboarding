@@ -38,6 +38,7 @@ import { Shadow } from "./pages/Shadow";
 import { Portal } from "./pages/Portal";
 import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
+import Copilot from "./pages/Copilot";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -71,6 +72,7 @@ const NAV_GROUPS: NavGroup[] = [
       { key: "twin",      label: "Skills & Digital Twin", icon: <Network size={18} />,      roles: ["employee", "manager", "hr"] },
       { key: "skills",    label: "Skills Development", icon: <GraduationCap size={18} />,   roles: ["employee", "manager"] },
       { key: "assistant", label: "AI Assistant",       icon: <Bot size={18} />,             roles: ["employee", "manager", "hr"] },
+      { key: "copilot",   label: "AI Copilot",          icon: <Bot size={18} />,             roles: ["employee", "manager", "hr"] },
     ],
   },
   {
@@ -1156,6 +1158,8 @@ function AuthenticatedShell({
         return <Notifications />;
       case "settings":
         return <Settings user={user} />;
+      case "copilot":
+        return <Copilot user={user} />;
       default:
         return <Dashboard user={user} setPage={setPage} />;
     }
