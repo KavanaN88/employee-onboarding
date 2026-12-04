@@ -27,6 +27,10 @@ import { Login } from "./pages/Login";
 import Welcome from "./pages/Welcome";
 import AboutUs from "./pages/AboutUs";
 import Careers from "./pages/Careers";
+import LifeAtCompany from "./pages/LifeAtCompany";
+import Resources from "./pages/Resources";
+import Contact from "./pages/Contact";
+import Register from "./pages/Register";
 import { Dashboard, Onboarding, Notifications } from "./pages/Basic";
 import { Failure, Twin, Skills } from "./pages/Lab";
 import { Work, Recruitment, Reverse, Assistant } from "./pages/Work";
@@ -1029,28 +1033,33 @@ export default function App() {
   };
 
   if (!ready) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          minHeight: "100vh",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#080E1B",
-          color: "#32DCEB",
-        }}
-      >
+    // On public routes, don't block render waiting for auth check
+    const publicPaths = ["/", "/about", "/careers", "/life-at-company", "/resources", "/contact", "/register"];
+    const isPublic = publicPaths.includes(window.location.pathname);
+    if (!isPublic) {
+      return (
         <div
           style={{
-            fontSize: 13,
-            letterSpacing: "0.1em",
-            animation: "pulse 2s infinite",
+            display: "flex",
+            minHeight: "100vh",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#080E1B",
+            color: "#32DCEB",
           }}
         >
-          Loading…
+          <div
+            style={{
+              fontSize: 13,
+              letterSpacing: "0.1em",
+              animation: "pulse 2s infinite",
+            }}
+          >
+            Loading…
+          </div>
         </div>
-      </div>
-    );
+      );
+    }
   }
 
   return (
@@ -1059,6 +1068,10 @@ export default function App() {
       <Route path="/" element={<Welcome />} />
       <Route path="/about" element={<AboutUs />} />
       <Route path="/careers" element={<Careers />} />
+      <Route path="/life-at-company" element={<LifeAtCompany />} />
+      <Route path="/resources" element={<Resources />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/register" element={<Register />} />
       <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login onLogin={handleLogin} />} />
       
       {/* Protected routes */}

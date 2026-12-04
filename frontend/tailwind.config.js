@@ -17,7 +17,7 @@ export default {
         success: "#32D583",
         warning: "#F5B942",
         danger:  "#F06472",
-        // NEXO tokens
+        // NEXO tokens (kept for backward compat)
         nexonavy:       "#0B1630",
         nexodeepnavy:   "#101D3A",
         nexoblue:       "#315BDB",
@@ -26,6 +26,24 @@ export default {
         nexolightbg:    "#F7F8FC",
         nexomaintext:   "#172033",
         nexosecondary:  "#687386",
+        // Public site design tokens
+        primaryNavy:    "#0B1733",
+        deepNavy:       "#071226",
+        primaryBlue:    "#365FE8",
+        purpleAccent:   "#6950E8",
+        lightBg:        "#F5F7FC",
+        primaryText:    "#172033",
+        secondaryText:  "#64748B",
+        borderColor:    "#E2E8F0",
+        // Readiness Lab design tokens
+        'rl-navy':     '#0B1733',
+        'rl-deepnavy': '#071226',
+        'rl-blue':     '#365FE8',
+        'rl-purple':   '#6950E8',
+        'rl-lightbg':  '#F5F7FC',
+        'rl-text':     '#172033',
+        'rl-muted':    '#64748B',
+        'rl-border':   '#E2E8F0',
       },
     },
   },
