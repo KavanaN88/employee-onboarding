@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { api } from '../api';
+import Navbar from '../components/Navbar';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -66,18 +67,18 @@ export default function Register() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'radial-gradient(ellipse at center, rgba(50,220,235,0.05) 0%, transparent 70%), #080E1B',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
+    <div style={{ minHeight: '100vh', background: 'radial-gradient(ellipse at center, rgba(50,220,235,0.05) 0%, transparent 70%), #080E1B' }}>
+      <Navbar />
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1.5rem',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -172,11 +173,12 @@ export default function Register() {
                 opacity: loading ? 0.7 : 1,
               }}
             >
-              {loading ? 'Registering…' : 'Register'}
+              {loading ? 'Registeringï¿½' : 'Register'}
             </button>
           </form>
         )}
       </motion.div>
+      </div>
     </div>
   );
 }
