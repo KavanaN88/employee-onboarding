@@ -25,6 +25,8 @@ import {
 import { api, User } from "./api";
 import { Login } from "./pages/Login";
 import Welcome from "./pages/Welcome";
+import AboutUs from "./pages/AboutUs";
+import Careers from "./pages/Careers";
 import { Dashboard, Onboarding, Notifications } from "./pages/Basic";
 import { Failure, Twin, Skills } from "./pages/Lab";
 import { Work, Recruitment, Reverse, Assistant } from "./pages/Work";
@@ -1055,6 +1057,8 @@ export default function App() {
     <Routes>
       {/* Public routes */}
       <Route path="/" element={<Welcome />} />
+      <Route path="/about" element={<AboutUs />} />
+      <Route path="/careers" element={<Careers />} />
       <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login onLogin={handleLogin} />} />
       
       {/* Protected routes */}

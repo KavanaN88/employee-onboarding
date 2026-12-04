@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ─── Icons (inline SVGs) ──────────────────────────────────────────────────────
@@ -176,15 +176,6 @@ function Navbar() {
     setMenuOpen(false);
   };
 
-  const navLinks = [
-    { label: "Home", href: "hero" },
-    { label: "About Us", href: "about" },
-    { label: "Careers", href: "careers" },
-    { label: "Life at NEXO", href: "life" },
-    { label: "Resources", href: "resources" },
-    { label: "Contact", href: "contact" },
-  ];
-
   return (
     <nav
       style={{
@@ -218,26 +209,54 @@ function Navbar() {
           className="hidden md:flex"
           style={{ alignItems: "center", gap: 32 }}
         >
-          {navLinks.map((link) => (
-            <button
-              key={link.href}
-              onClick={() => scrollTo(link.href)}
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                fontSize: 14,
-                fontWeight: 500,
-                color: "#172033",
-                padding: 0,
-                transition: "color 0.2s",
-              }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#315BDB")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#172033")}
-            >
-              {link.label}
-            </button>
-          ))}
+          <button
+            onClick={() => scrollTo("hero")}
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, color: "#172033", padding: 0, transition: "color 0.2s" }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#315BDB")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#172033")}
+          >
+            Home
+          </button>
+          <Link
+            to="/about"
+            style={{ textDecoration: "none", fontSize: 14, fontWeight: 500, color: "#172033", transition: "color 0.2s" }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#315BDB")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#172033")}
+          >
+            About Us
+          </Link>
+          <Link
+            to="/careers"
+            style={{ textDecoration: "none", fontSize: 14, fontWeight: 500, color: "#172033", transition: "color 0.2s" }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#315BDB")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = "#172033")}
+          >
+            Careers
+          </Link>
+          <button
+            onClick={() => scrollTo("life")}
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, color: "#172033", padding: 0, transition: "color 0.2s" }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#315BDB")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#172033")}
+          >
+            Life at NEXO
+          </button>
+          <button
+            onClick={() => scrollTo("resources")}
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, color: "#172033", padding: 0, transition: "color 0.2s" }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#315BDB")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#172033")}
+          >
+            Resources
+          </button>
+          <button
+            onClick={() => scrollTo("contact")}
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, color: "#172033", padding: 0, transition: "color 0.2s" }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#315BDB")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "#172033")}
+          >
+            Contact
+          </button>
         </div>
 
         {/* CTA Buttons */}
@@ -268,8 +287,8 @@ function Navbar() {
           >
             Employee Login
           </Link>
-          <button
-            onClick={() => scrollTo("careers")}
+          <Link
+            to="/careers"
             style={{
               fontSize: 14,
               fontWeight: 600,
@@ -278,21 +297,22 @@ function Navbar() {
               border: "none",
               borderRadius: 8,
               padding: "9px 22px",
-              cursor: "pointer",
+              textDecoration: "none",
+              display: "inline-block",
               boxShadow: "0 4px 14px rgba(49,91,219,0.3)",
               transition: "opacity 0.2s, transform 0.2s",
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.opacity = "0.9";
-              (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-1px)";
+              (e.currentTarget as HTMLAnchorElement).style.opacity = "0.9";
+              (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(-1px)";
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.opacity = "1";
-              (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+              (e.currentTarget as HTMLAnchorElement).style.opacity = "1";
+              (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(0)";
             }}
           >
             Join NEXO →
-          </button>
+          </Link>
         </div>
 
         {/* Mobile hamburger */}
@@ -361,27 +381,44 @@ function Navbar() {
             }}
           >
             <div style={{ padding: "16px 24px 20px" }}>
-              {navLinks.map((link) => (
-                <button
-                  key={link.href}
-                  onClick={() => scrollTo(link.href)}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    textAlign: "left",
-                    background: "none",
-                    border: "none",
-                    padding: "10px 0",
-                    fontSize: 15,
-                    fontWeight: 500,
-                    color: "#172033",
-                    cursor: "pointer",
-                    borderBottom: "1px solid rgba(0,0,0,0.05)",
-                  }}
-                >
-                  {link.label}
-                </button>
-              ))}
+              <button
+                onClick={() => scrollTo("hero")}
+                style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "10px 0", fontSize: 15, fontWeight: 500, color: "#172033", cursor: "pointer", borderBottom: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                Home
+              </button>
+              <Link
+                to="/about"
+                onClick={() => setMenuOpen(false)}
+                style={{ display: "block", width: "100%", textAlign: "left", textDecoration: "none", padding: "10px 0", fontSize: 15, fontWeight: 500, color: "#172033", borderBottom: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                About Us
+              </Link>
+              <Link
+                to="/careers"
+                onClick={() => setMenuOpen(false)}
+                style={{ display: "block", width: "100%", textAlign: "left", textDecoration: "none", padding: "10px 0", fontSize: 15, fontWeight: 500, color: "#172033", borderBottom: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                Careers
+              </Link>
+              <button
+                onClick={() => scrollTo("life")}
+                style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "10px 0", fontSize: 15, fontWeight: 500, color: "#172033", cursor: "pointer", borderBottom: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                Life at NEXO
+              </button>
+              <button
+                onClick={() => scrollTo("resources")}
+                style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "10px 0", fontSize: 15, fontWeight: 500, color: "#172033", cursor: "pointer", borderBottom: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                Resources
+              </button>
+              <button
+                onClick={() => scrollTo("contact")}
+                style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "10px 0", fontSize: 15, fontWeight: 500, color: "#172033", cursor: "pointer", borderBottom: "1px solid rgba(0,0,0,0.05)" }}
+              >
+                Contact
+              </button>
               <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                 <Link
                   to="/login"
@@ -399,9 +436,10 @@ function Navbar() {
                 >
                   Employee Login
                 </Link>
-                <button
-                  onClick={() => scrollTo("careers")}
+                <Link
+                  to="/careers"
                   style={{
+                    textAlign: "center",
                     fontSize: 14,
                     fontWeight: 600,
                     color: "#ffffff",
@@ -409,11 +447,13 @@ function Navbar() {
                     border: "none",
                     borderRadius: 8,
                     padding: "11px 20px",
-                    cursor: "pointer",
+                    textDecoration: "none",
+                    display: "block",
                   }}
+                  onClick={() => setMenuOpen(false)}
                 >
                   Join NEXO →
-                </button>
+                </Link>
               </div>
             </div>
           </motion.div>
@@ -426,6 +466,7 @@ function Navbar() {
 // ─── Hero Section ─────────────────────────────────────────────────────────────
 
 function HeroSection() {
+  const navigate = useNavigate();
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
@@ -525,7 +566,7 @@ function HeroSection() {
 
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
             <button
-              onClick={() => scrollTo("careers")}
+              onClick={() => navigate("/careers")}
               style={{
                 fontSize: 15,
                 fontWeight: 600,
@@ -549,8 +590,8 @@ function HeroSection() {
             >
               Explore Careers →
             </button>
-            <button
-              onClick={() => scrollTo("about")}
+            <Link
+              to="/about"
               style={{
                 fontSize: 15,
                 fontWeight: 600,
@@ -559,20 +600,21 @@ function HeroSection() {
                 border: "1.5px solid rgba(255,255,255,0.4)",
                 borderRadius: 10,
                 padding: "14px 28px",
-                cursor: "pointer",
+                textDecoration: "none",
+                display: "inline-block",
                 transition: "border-color 0.2s, background 0.2s",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.8)";
-                (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.08)";
+                (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,255,255,0.8)";
+                (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.08)";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.4)";
-                (e.currentTarget as HTMLButtonElement).style.background = "transparent";
+                (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,255,255,0.4)";
+                (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
               }}
             >
               About NEXO
-            </button>
+            </Link>
           </div>
         </motion.div>
 
@@ -584,7 +626,7 @@ function HeroSection() {
           style={{ display: "flex", justifyContent: "center", alignItems: "center" }}
         >
           <img
-            src="/images/nexo-screenshot.jpg"
+            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&q=85"
             alt="NEXO Platform"
             style={{
               objectFit: "contain",
@@ -748,7 +790,7 @@ function AboutSection() {
             transition={{ duration: 0.6, delay: 0.1 }}
           >
             <img
-              src="/images/office.jpg"
+              src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&q=80"
               alt="NEXO Office"
               style={{
                 borderRadius: "12px",
@@ -814,7 +856,7 @@ function LifeSection() {
             transition={{ duration: 0.6 }}
           >
             <img
-              src="/images/team.jpg"
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=900&q=80"
               alt="NEXO Team"
               style={{
                 borderRadius: "12px",
