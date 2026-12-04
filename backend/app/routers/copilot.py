@@ -46,16 +46,6 @@ Guidelines:
 Employee context: {employee_context}"""
 
 
-# ─── DB dependency ────────────────────────────────────────────────────────────
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
 # ─── Pydantic schemas ─────────────────────────────────────────────────────────
 
 class MessageOut(BaseModel):
