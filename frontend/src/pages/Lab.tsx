@@ -99,25 +99,29 @@ interface HintResponse {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function difficultyBadge(difficulty: string): string {
+function difficultyColor(difficulty: string): { bg: string; color: string; border: string } {
   const d = (difficulty ?? "").toLowerCase();
-  if (d === "easy" || d === "low") return "badge-success";
-  if (d === "hard" || d === "high") return "badge-danger";
-  return "badge-warning";
+  if (d === "easy" || d === "low")
+    return { bg: "rgba(34,197,94,0.15)", color: "#22C55E", border: "rgba(34,197,94,0.3)" };
+  if (d === "hard" || d === "high")
+    return { bg: "rgba(244,63,94,0.15)", color: "#F43F5E", border: "rgba(244,63,94,0.3)" };
+  return { bg: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "rgba(245,158,11,0.3)" };
 }
 
-function severityBadge(severity: string): string {
+function severityColor(severity: string): { bg: string; color: string; border: string } {
   const s = (severity ?? "").toLowerCase();
-  if (s === "critical") return "badge-danger";
-  if (s === "high") return "badge-warning";
-  return "badge-cy";
+  if (s === "critical")
+    return { bg: "rgba(244,63,94,0.15)", color: "#F43F5E", border: "rgba(244,63,94,0.3)" };
+  if (s === "high")
+    return { bg: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "rgba(245,158,11,0.3)" };
+  return { bg: "rgba(39,199,217,0.15)", color: "#27C7D9", border: "rgba(39,199,217,0.3)" };
 }
 
 function colorLogLine(line: string): string {
-  if (/ERROR|FAIL/i.test(line)) return "#F06472";
-  if (/WARN/i.test(line)) return "#F5B942";
-  if (/INFO/.test(line) || /^\d{4}-\d{2}-\d{2}/.test(line)) return "#32D583";
-  return "#9BAABD";
+  if (/ERROR|FAIL/i.test(line)) return "#F43F5E";
+  if (/WARN/i.test(line)) return "#F59E0B";
+  if (/INFO/.test(line) || /^\d{4}-\d{2}-\d{2}/.test(line)) return "#22C55E";
+  return "#A8B5CA";
 }
 
 function formatLogEntry(entry: LogEntry | string): string {
@@ -146,6 +150,63 @@ function relativeTime(ts: string): string {
   if (hrs < 24) return `${hrs}h ago`;
   return `${Math.floor(hrs / 24)}d ago`;
 }
+
+// ─── Shared style constants ───────────────────────────────────────────────────
+
+const CARD_STYLE: React.CSSProperties = {
+  background: "#142440",
+  border: "1px solid #263B5B",
+  borderRadius: 12,
+  padding: "1.5rem",
+};
+
+const CARD_SM_STYLE: React.CSSProperties = {
+  background: "#142440",
+  border: "1px solid #263B5B",
+  borderRadius: 12,
+  padding: "1rem",
+};
+
+const INPUT_STYLE: React.CSSProperties = {
+  background: "#0D1933",
+  border: "1px solid #263B5B",
+  borderRadius: 8,
+  color: "#F8FAFC",
+  padding: "0.5rem 0.75rem",
+  fontSize: "0.875rem",
+  width: "100%",
+  boxSizing: "border-box",
+};
+
+const BTN_PRIMARY_STYLE: React.CSSProperties = {
+  background: "#4169F5",
+  color: "#F8FAFC",
+  border: "none",
+  borderRadius: 8,
+  padding: "0.5rem 1rem",
+  fontWeight: 600,
+  fontSize: "0.875rem",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  gap: 6,
+  transition: "opacity 0.15s",
+};
+
+const BTN_GHOST_STYLE: React.CSSProperties = {
+  background: "transparent",
+  color: "#A8B5CA",
+  border: "1px solid #263B5B",
+  borderRadius: 8,
+  padding: "0.5rem 1rem",
+  fontWeight: 500,
+  fontSize: "0.875rem",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  gap: 6,
+  transition: "color 0.15s",
+};
 
 // ─── Failure Simulator ────────────────────────────────────────────────────────
 
@@ -219,28 +280,30 @@ export function Failure() {
   // ── Scenario selector ────────────────────────────────────────────────────
   if (!activeId) {
     return (
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-        <div className="card">
-          <div className="flex items-center gap-3 mb-2">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+        {/* Page header card */}
+        <div style={CARD_STYLE}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div
               style={{
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                background: "rgba(240,100,114,0.12)",
-                border: "1px solid rgba(240,100,114,0.25)",
+                backgroundColor: "rgba(244,63,94,0.12)",
+                border: "1px solid rgba(244,63,94,0.25)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
+                flexShrink: 0,
               }}
             >
-              <Terminal size={20} style={{ color: "#F06472" }} />
+              <Terminal size={20} style={{ color: "#F43F5E" }} />
             </div>
             <div>
-              <h2 style={{ fontWeight: 700, fontSize: "1.25rem", color: "#F4F7FB" }}>
+              <h2 style={{ fontWeight: 700, fontSize: "1.25rem", color: "#F8FAFC", margin: 0 }}>
                 Failure Simulator
               </h2>
-              <p style={{ fontSize: "0.875rem", color: "#9BAABD" }}>
+              <p style={{ fontSize: "0.875rem", color: "#A8B5CA", margin: 0 }}>
                 Investigate workplace incidents, diagnose the root cause, and submit your fix.
               </p>
             </div>
@@ -248,42 +311,64 @@ export function Failure() {
         </div>
 
         {list.length === 0 ? (
-          <p style={{ color: "#9BAABD", fontSize: "0.875rem" }}>No scenarios available yet.</p>
+          <div style={{ textAlign: "center", padding: "3rem", color: "#A8B5CA", fontSize: "0.875rem" }}>
+            No scenarios available yet.
+          </div>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
-            {list.map((s) => (
-              <div key={s.id} className="card-sm card-hover" style={{ cursor: "pointer" }} onClick={() => startSim(s)}>
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                  <span style={{ fontWeight: 700, color: "#F4F7FB", fontSize: "0.9rem", lineHeight: 1.3 }}>
-                    {s.title}
-                  </span>
-                  <span className={difficultyBadge(s.difficulty)} style={{ flexShrink: 0 }}>
-                    {s.difficulty}
-                  </span>
-                </div>
-                <p
-                  style={{
-                    color: "#9BAABD",
-                    fontSize: "0.8rem",
-                    marginBottom: 12,
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                  }}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+            {list.map((s) => {
+              const diff = difficultyColor(s.difficulty);
+              return (
+                <motion.div
+                  key={s.id}
+                  style={{ ...CARD_SM_STYLE, cursor: "pointer" } as any}
+                  whileHover={{ translateY: -2, boxShadow: "0 8px 32px rgba(0,0,0,0.6)" }}
+                  onClick={() => startSim(s)}
                 >
-                  {s.description ?? s.incident ?? ""}
-                </p>
-                {s.attempts !== undefined && (
-                  <p style={{ color: "#9BAABD", fontSize: "0.75rem", marginBottom: 8 }}>
-                    {s.attempts} previous attempt{s.attempts !== 1 ? "s" : ""}
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+                    <span style={{ fontWeight: 700, color: "#F8FAFC", fontSize: "0.9rem", lineHeight: 1.3 }}>
+                      {s.title}
+                    </span>
+                    <span
+                      style={{
+                        flexShrink: 0,
+                        fontSize: "0.7rem",
+                        fontWeight: 600,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        backgroundColor: diff.bg,
+                        color: diff.color,
+                        border: `1px solid ${diff.border}`,
+                        textTransform: "capitalize",
+                      }}
+                    >
+                      {s.difficulty}
+                    </span>
+                  </div>
+                  <p
+                    style={{
+                      color: "#A8B5CA",
+                      fontSize: "0.8rem",
+                      marginBottom: 12,
+                      display: "-webkit-box",
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {s.description ?? s.incident ?? ""}
                   </p>
-                )}
-                <button className="btn" style={{ width: "100%", justifyContent: "center" }}>
-                  Start Simulation
-                </button>
-              </div>
-            ))}
+                  {s.attempts !== undefined && (
+                    <p style={{ color: "#A8B5CA", fontSize: "0.75rem", marginBottom: 8 }}>
+                      {s.attempts} previous attempt{s.attempts !== 1 ? "s" : ""}
+                    </p>
+                  )}
+                  <button style={{ ...BTN_PRIMARY_STYLE, width: "100%", justifyContent: "center" }}>
+                    Start Simulation
+                  </button>
+                </motion.div>
+              );
+            })}
           </div>
         )}
       </motion.div>
@@ -293,8 +378,8 @@ export function Failure() {
   // ── Loading detail ────────────────────────────────────────────────────────
   if (detailLoading || !simDetail) {
     return (
-      <div className="space-y-4">
-        <button className="btn-ghost" onClick={back}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <button style={BTN_GHOST_STYLE} onClick={back}>
           <ArrowLeft size={16} /> Back to scenarios
         </button>
         <Skeleton rows={3} />
@@ -315,28 +400,41 @@ export function Failure() {
   const improvements =
     attemptResult?.improvements ?? attemptResult?.feedback?.improvements ?? attemptResult?.feedback?.improve ?? [];
 
+  const sevColors = severityColor(simDetail.severity ?? simDetail.difficulty);
+
   // ── Active simulation workspace ───────────────────────────────────────────
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <button className="btn-ghost" onClick={back}>
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+      <button style={BTN_GHOST_STYLE} onClick={back}>
         <ArrowLeft size={16} /> Back to scenarios
       </button>
 
       <div
-        className="grid gap-6"
-        style={{ gridTemplateColumns: "3fr 2fr", alignItems: "start" }}
+        style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: "1.5rem", alignItems: "start" }}
       >
         {/* LEFT: Incident briefing + logs + files */}
-        <div className="space-y-4" style={{ minWidth: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0 }}>
           {/* Incident briefing */}
-          <div className="card space-y-3">
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 4 }}>
-              <span className={severityBadge(simDetail.severity ?? simDetail.difficulty)}>
+          <div style={CARD_STYLE}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <span
+                style={{
+                  fontSize: "0.7rem",
+                  fontWeight: 600,
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  backgroundColor: sevColors.bg,
+                  color: sevColors.color,
+                  border: `1px solid ${sevColors.border}`,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                }}
+              >
                 {simDetail.severity ?? simDetail.difficulty}
               </span>
             </div>
-            <h2 style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F4F7FB" }}>{simDetail.title}</h2>
-            <p style={{ color: "#9BAABD", fontSize: "0.875rem", lineHeight: 1.6 }}>
+            <h2 style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F8FAFC", marginBottom: 8 }}>{simDetail.title}</h2>
+            <p style={{ color: "#A8B5CA", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
               {simDetail.description ?? simDetail.incident ?? ""}
             </p>
           </div>
@@ -344,8 +442,8 @@ export function Failure() {
           {/* Terminal logs */}
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <Terminal size={15} style={{ color: "#32DCEB" }} />
-              <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#9BAABD", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              <Terminal size={15} style={{ color: "#27C7D9" }} />
+              <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#A8B5CA", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                 Incident Logs
               </span>
             </div>
@@ -353,27 +451,27 @@ export function Failure() {
             <div
               style={{
                 borderRadius: "8px 8px 0 0",
-                background: "rgba(255,255,255,0.06)",
+                background: "rgba(255,255,255,0.05)",
                 padding: "6px 12px",
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                borderTop: "1px solid #26384B",
-                borderLeft: "1px solid #26384B",
-                borderRight: "1px solid #26384B",
+                borderTop: "1px solid #263B5B",
+                borderLeft: "1px solid #263B5B",
+                borderRight: "1px solid #263B5B",
               }}
             >
-              <span style={{ width: 10, height: 10, borderRadius: "50%", background: "rgba(240,100,114,0.7)", display: "inline-block" }} />
-              <span style={{ width: 10, height: 10, borderRadius: "50%", background: "rgba(245,185,66,0.7)", display: "inline-block" }} />
-              <span style={{ width: 10, height: 10, borderRadius: "50%", background: "rgba(50,213,131,0.7)", display: "inline-block" }} />
-              <span style={{ marginLeft: 8, fontSize: "0.75rem", color: "#9BAABD", fontFamily: "monospace" }}>
+              <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "rgba(244,63,94,0.7)", display: "inline-block" }} />
+              <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "rgba(245,158,11,0.7)", display: "inline-block" }} />
+              <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "rgba(34,197,94,0.7)", display: "inline-block" }} />
+              <span style={{ marginLeft: 8, fontSize: "0.75rem", color: "#A8B5CA", fontFamily: "monospace" }}>
                 incident.log
               </span>
             </div>
             <div
               style={{
-                background: "#0D1626",
-                border: "1px solid #26384B",
+                background: "#0D1933",
+                border: "1px solid #263B5B",
                 borderTop: "none",
                 borderRadius: "0 0 8px 8px",
                 fontFamily: "'JetBrains Mono','Fira Code','Courier New',monospace",
@@ -392,17 +490,17 @@ export function Failure() {
                 );
               })}
               {logLines.length === 0 && (
-                <span style={{ color: "#9BAABD" }}>No log entries.</span>
+                <span style={{ color: "#A8B5CA" }}>No log entries.</span>
               )}
             </div>
           </div>
 
           {/* Files panel */}
           {files.length > 0 && (
-            <div className="card" style={{ padding: "1rem" }}>
+            <div style={CARD_STYLE}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-                <FileCode size={15} style={{ color: "#32DCEB" }} />
-                <span style={{ fontSize: "0.875rem", fontWeight: 500, color: "#9BAABD" }}>
+                <FileCode size={15} style={{ color: "#27C7D9" }} />
+                <span style={{ fontSize: "0.875rem", fontWeight: 500, color: "#A8B5CA" }}>
                   Affected Files
                 </span>
               </div>
@@ -418,9 +516,9 @@ export function Failure() {
                       fontSize: "0.75rem",
                       fontFamily: "monospace",
                       cursor: "pointer",
-                      border: "1px solid #26384B",
-                      background: activeFileIdx === idx ? "rgba(50,220,235,0.1)" : "transparent",
-                      color: activeFileIdx === idx ? "#32DCEB" : "#9BAABD",
+                      border: "1px solid #263B5B",
+                      backgroundColor: activeFileIdx === idx ? "rgba(39,199,217,0.1)" : "transparent",
+                      color: activeFileIdx === idx ? "#27C7D9" : "#A8B5CA",
                       transition: "all 0.15s",
                       whiteSpace: "nowrap",
                     }}
@@ -433,13 +531,13 @@ export function Failure() {
               {files[activeFileIdx] && (
                 <div
                   style={{
-                    background: "#0D1626",
-                    border: "1px solid #26384B",
+                    background: "#0D1933",
+                    border: "1px solid #263B5B",
                     borderRadius: 8,
                     padding: "1rem",
                     fontFamily: "monospace",
                     fontSize: "0.8rem",
-                    color: "#32D583",
+                    color: "#22C55E",
                     maxHeight: 260,
                     overflowY: "auto",
                     whiteSpace: "pre-wrap",
@@ -454,7 +552,7 @@ export function Failure() {
         </div>
 
         {/* RIGHT: Solution editor + hints + result */}
-        <div className="space-y-4" style={{ minWidth: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0 }}>
           <AnimatePresence mode="wait">
             {!attemptResult ? (
               <motion.div
@@ -462,7 +560,7 @@ export function Failure() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="space-y-4"
+                style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
               >
                 {/* Fix textarea */}
                 <div>
@@ -473,11 +571,13 @@ export function Failure() {
                       gap: 6,
                       fontSize: "0.8rem",
                       fontWeight: 600,
-                      color: "#9BAABD",
+                      color: "#A8B5CA",
                       marginBottom: 6,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
                     }}
                   >
-                    <Code2 size={14} style={{ color: "#32DCEB" }} />
+                    <Code2 size={14} style={{ color: "#27C7D9" }} />
                     Your Fix
                   </label>
                   <textarea
@@ -485,18 +585,11 @@ export function Failure() {
                     onChange={(e) => setFix(e.target.value)}
                     placeholder="Paste your corrected code here…"
                     style={{
-                      background: "#0D1626",
-                      color: "#F4F7FB",
+                      ...INPUT_STYLE,
                       fontFamily: "monospace",
                       minHeight: 180,
-                      border: "1px solid #26384B",
-                      borderRadius: 8,
-                      padding: "1rem",
-                      width: "100%",
                       resize: "vertical",
-                      fontSize: "0.8rem",
                       lineHeight: 1.6,
-                      boxSizing: "border-box",
                     }}
                   />
                 </div>
@@ -508,16 +601,17 @@ export function Failure() {
                       display: "block",
                       fontSize: "0.8rem",
                       fontWeight: 600,
-                      color: "#9BAABD",
+                      color: "#A8B5CA",
                       marginBottom: 6,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
                     }}
                   >
                     Explanation
                   </label>
                   <textarea
-                    className="field"
                     rows={4}
-                    style={{ minHeight: 100 }}
+                    style={{ ...INPUT_STYLE, minHeight: 100, resize: "vertical" }}
                     placeholder="Explain what was wrong and how you found it…"
                     value={explanation}
                     onChange={(e) => setExplanation(e.target.value)}
@@ -525,34 +619,31 @@ export function Failure() {
                 </div>
 
                 {/* Hints section */}
-                <div
-                  className="card-sm"
-                  style={{ padding: "1rem" }}
-                >
+                <div style={CARD_SM_STYLE}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-                    <Lightbulb size={15} style={{ color: "#F5B942" }} />
-                    <span style={{ fontSize: "0.875rem", fontWeight: 600, color: "#F4F7FB" }}>Hints</span>
-                    <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#9BAABD" }}>
+                    <Lightbulb size={15} style={{ color: "#F59E0B" }} />
+                    <span style={{ fontSize: "0.875rem", fontWeight: 600, color: "#F8FAFC" }}>Hints</span>
+                    <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#A8B5CA" }}>
                       {hintsUsed}/{maxHints} used
                     </span>
                   </div>
 
-                  <div className="space-y-2">
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {/* Revealed hints */}
                     {hintsRevealed.map((hint, i) => (
                       <div
                         key={i}
                         style={{
-                          background: "rgba(245,185,66,0.08)",
-                          border: "1px solid rgba(245,185,66,0.2)",
+                          backgroundColor: "rgba(245,158,11,0.1)",
+                          border: "1px solid rgba(245,158,11,0.25)",
                           borderRadius: 6,
                           padding: "10px 12px",
                         }}
                       >
-                        <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#F5B942", marginBottom: 4 }}>
+                        <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#F59E0B", marginBottom: 4 }}>
                           Hint {i + 1}
                         </div>
-                        <p style={{ fontSize: "0.8rem", color: "#F5B942", lineHeight: 1.5 }}>{hint}</p>
+                        <p style={{ fontSize: "0.8rem", color: "#F59E0B", lineHeight: 1.5, margin: 0 }}>{hint}</p>
                       </div>
                     ))}
 
@@ -561,11 +652,11 @@ export function Failure() {
                       <div
                         key={`unrevealed-${i}`}
                         style={{
-                          border: "1px solid #26384B",
+                          border: "1px solid #263B5B",
                           borderRadius: 6,
                           padding: "8px 12px",
                           fontSize: "0.8rem",
-                          color: "#9BAABD",
+                          color: "#A8B5CA",
                         }}
                       >
                         Hint {hintsUsed + i + 1} — costs −5 pts
@@ -575,8 +666,7 @@ export function Failure() {
 
                   {hintsUsed < maxHints && (
                     <button
-                      className="btn-ghost"
-                      style={{ marginTop: 10, width: "100%", justifyContent: "center" }}
+                      style={{ ...BTN_GHOST_STYLE, marginTop: 10, width: "100%", justifyContent: "center" }}
                       disabled={hintLoading}
                       onClick={revealHint}
                     >
@@ -591,12 +681,11 @@ export function Failure() {
                 </div>
 
                 {err && (
-                  <p style={{ color: "#F06472", fontSize: "0.8rem" }}>{err}</p>
+                  <p style={{ color: "#F43F5E", fontSize: "0.8rem" }}>{err}</p>
                 )}
 
                 <button
-                  className="btn"
-                  style={{ width: "100%", justifyContent: "center" }}
+                  style={{ ...BTN_PRIMARY_STYLE, width: "100%", justifyContent: "center", opacity: !fix.trim() || submitting ? 0.5 : 1 }}
                   disabled={!fix.trim() || submitting}
                   onClick={submit}
                 >
@@ -613,23 +702,23 @@ export function Failure() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="space-y-4"
+                style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
               >
                 {/* Test checklist */}
                 {tests.length > 0 && (
-                  <div className="card-sm" style={{ padding: "1rem" }}>
-                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#9BAABD", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
+                  <div style={CARD_SM_STYLE}>
+                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#A8B5CA", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
                       Test Results
                     </p>
-                    <div className="space-y-2">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {tests.map((t, i) => (
                         <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.875rem" }}>
                           {t.passed ? (
-                            <CheckCircle size={15} style={{ color: "#32D583", flexShrink: 0 }} />
+                            <CheckCircle size={15} style={{ color: "#22C55E", flexShrink: 0 }} />
                           ) : (
-                            <XCircle size={15} style={{ color: "#F06472", flexShrink: 0 }} />
+                            <XCircle size={15} style={{ color: "#F43F5E", flexShrink: 0 }} />
                           )}
-                          <span style={{ color: t.passed ? "#F4F7FB" : "#9BAABD" }}>
+                          <span style={{ color: t.passed ? "#F8FAFC" : "#A8B5CA" }}>
                             {t.description ?? t.name ?? `Test ${i + 1}`}
                           </span>
                         </div>
@@ -640,26 +729,25 @@ export function Failure() {
 
                 {/* Score bars */}
                 {(scoreEntries.length > 0 || attemptResult.overall_score !== undefined) && (
-                  <div className="card-sm" style={{ padding: "1rem" }}>
-                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#9BAABD", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
+                  <div style={CARD_SM_STYLE}>
+                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#A8B5CA", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>
                       Scores
                     </p>
                     {attemptResult.overall_score !== undefined && (
                       <div style={{ marginBottom: 10 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                          <span style={{ fontSize: "0.875rem", color: "#F4F7FB", fontWeight: 500 }}>Overall</span>
-                          <span style={{ fontSize: "0.875rem", color: "#32DCEB", fontWeight: 600 }}>
+                          <span style={{ fontSize: "0.875rem", color: "#F8FAFC", fontWeight: 500 }}>Overall</span>
+                          <span style={{ fontSize: "0.875rem", color: "#27C7D9", fontWeight: 600 }}>
                             {attemptResult.overall_score}%
                           </span>
                         </div>
-                        <div style={{ background: "#26384B", borderRadius: 4, height: 8 }}>
+                        <div style={{ background: "#263B5B", borderRadius: 4, height: 8 }}>
                           <div
                             style={{
                               height: 8,
                               borderRadius: 4,
-                              background: "linear-gradient(90deg, #32DCEB, #39CDBB)",
+                              background: "#27C7D9",
                               width: `${attemptResult.overall_score}%`,
-                              boxShadow: "0 0 8px rgba(50,220,235,0.3)",
                               transition: "width 0.7s ease",
                             }}
                           />
@@ -669,19 +757,18 @@ export function Failure() {
                     {scoreEntries.slice(0, 6).map(([k, v]) => (
                       <div key={k} style={{ marginBottom: 8 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                          <span style={{ fontSize: "0.75rem", color: "#9BAABD", textTransform: "capitalize" }}>
+                          <span style={{ fontSize: "0.75rem", color: "#A8B5CA", textTransform: "capitalize" }}>
                             {k.replace(/_/g, " ")}
                           </span>
-                          <span style={{ fontSize: "0.75rem", color: "#F4F7FB" }}>{v}%</span>
+                          <span style={{ fontSize: "0.75rem", color: "#F8FAFC" }}>{v}%</span>
                         </div>
-                        <div style={{ background: "#26384B", borderRadius: 4, height: 6 }}>
+                        <div style={{ background: "#263B5B", borderRadius: 4, height: 6 }}>
                           <div
                             style={{
                               height: 6,
                               borderRadius: 4,
-                              background: "linear-gradient(90deg, #32DCEB, #39CDBB)",
+                              background: "#27C7D9",
                               width: `${v}%`,
-                              boxShadow: "0 0 8px rgba(50,220,235,0.3)",
                               transition: "width 0.7s ease",
                             }}
                           />
@@ -693,15 +780,15 @@ export function Failure() {
 
                 {/* What you did well */}
                 {strengths.length > 0 && (
-                  <div className="card-sm" style={{ padding: "1rem" }}>
-                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#32D583", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+                  <div style={CARD_SM_STYLE}>
+                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#22C55E", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
                       What you did well
                     </p>
-                    <div className="space-y-2">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {strengths.map((s, i) => (
                         <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "0.875rem" }}>
-                          <CheckCircle size={14} style={{ color: "#32D583", flexShrink: 0, marginTop: 2 }} />
-                          <span style={{ color: "#F4F7FB" }}>{s}</span>
+                          <CheckCircle size={14} style={{ color: "#22C55E", flexShrink: 0, marginTop: 2 }} />
+                          <span style={{ color: "#F8FAFC" }}>{s}</span>
                         </div>
                       ))}
                     </div>
@@ -710,15 +797,15 @@ export function Failure() {
 
                 {/* What to improve */}
                 {improvements.length > 0 && (
-                  <div className="card-sm" style={{ padding: "1rem" }}>
-                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#F5B942", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+                  <div style={CARD_SM_STYLE}>
+                    <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#F59E0B", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
                       What to improve
                     </p>
-                    <div className="space-y-2">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {improvements.map((s, i) => (
                         <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "0.875rem" }}>
-                          <AlertTriangle size={14} style={{ color: "#F5B942", flexShrink: 0, marginTop: 2 }} />
-                          <span style={{ color: "#F4F7FB" }}>{s}</span>
+                          <AlertTriangle size={14} style={{ color: "#F59E0B", flexShrink: 0, marginTop: 2 }} />
+                          <span style={{ color: "#F8FAFC" }}>{s}</span>
                         </div>
                       ))}
                     </div>
@@ -728,8 +815,21 @@ export function Failure() {
                 {/* Digital Twin badge */}
                 {attemptResult.twin_updated === true && (
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span className="badge-cy">
-                      <Zap size={12} style={{ marginRight: 4, display: "inline" }} />
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        fontSize: "0.75rem",
+                        fontWeight: 600,
+                        padding: "3px 10px",
+                        borderRadius: 999,
+                        backgroundColor: "rgba(39,199,217,0.15)",
+                        color: "#27C7D9",
+                        border: "1px solid rgba(39,199,217,0.3)",
+                      }}
+                    >
+                      <Zap size={12} />
                       Digital Twin Updated
                     </span>
                   </div>
@@ -737,10 +837,10 @@ export function Failure() {
 
                 {/* Actions */}
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button className="btn-ghost" onClick={() => setAttemptResult(null)}>
+                  <button style={BTN_GHOST_STYLE} onClick={() => setAttemptResult(null)}>
                     Try Again
                   </button>
-                  <button className="btn" onClick={back}>
+                  <button style={BTN_PRIMARY_STYLE} onClick={back}>
                     View All Simulations
                   </button>
                 </div>
@@ -851,6 +951,12 @@ export function Twin({ user }: { user: User }) {
     ? Math.round(techSkills.reduce((acc, s) => acc + s.level, 0) / techSkills.length)
     : 0;
 
+  // Overall readiness percentage
+  const allEvaluated = skills.filter((s) => s.evaluated);
+  const overallReadiness = allEvaluated.length
+    ? Math.round(allEvaluated.reduce((acc, s) => acc + s.level, 0) / allEvaluated.length)
+    : 0;
+
   const radarData = [
     { skill: "Problem Solving", value: getLevel("Problem Solving") },
     { skill: "Technical Skills", value: avgTech },
@@ -861,15 +967,14 @@ export function Twin({ user }: { user: User }) {
   ];
 
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
       {/* Manager/HR dropdown */}
       {isManager && (
-        <div className="card-sm" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-          <Users size={16} style={{ color: "#32DCEB" }} />
-          <span style={{ fontSize: "0.875rem", color: "#9BAABD" }}>View twin for:</span>
+        <div style={{ ...CARD_SM_STYLE, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+          <Users size={16} style={{ color: "#27C7D9" }} />
+          <span style={{ fontSize: "0.875rem", color: "#A8B5CA" }}>View twin for:</span>
           <select
-            className="field"
-            style={{ maxWidth: 280 }}
+            style={{ ...INPUT_STYLE, maxWidth: 280 }}
             value={selectedUid ?? ""}
             onChange={(e) => setSelectedUid(e.target.value ? Number(e.target.value) : null)}
           >
@@ -884,45 +989,110 @@ export function Twin({ user }: { user: User }) {
       )}
 
       {twinErr && (
-        <p style={{ color: "#F06472", fontSize: "0.875rem" }}>{twinErr}</p>
+        <p style={{ color: "#F43F5E", fontSize: "0.875rem" }}>{twinErr}</p>
+      )}
+
+      {/* Readiness header */}
+      {skills.length > 0 && (
+        <div style={{ ...CARD_STYLE, display: "flex", alignItems: "center", gap: "2rem", flexWrap: "wrap" }}>
+          {/* Readiness circle */}
+          <div style={{ position: "relative", width: 100, height: 100, flexShrink: 0 }}>
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#263B5B" strokeWidth="8" />
+              <circle
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                stroke="#27C7D9"
+                strokeWidth="8"
+                strokeDasharray={`${2 * Math.PI * 42}`}
+                strokeDashoffset={`${2 * Math.PI * 42 * (1 - overallReadiness / 100)}`}
+                strokeLinecap="round"
+                transform="rotate(-90 50 50)"
+                style={{ transition: "stroke-dashoffset 0.7s ease" }}
+              />
+            </svg>
+            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ fontSize: "1.5rem", fontWeight: 700, color: "#F8FAFC", lineHeight: 1 }}>{overallReadiness}%</span>
+            </div>
+          </div>
+          <div>
+            <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "#A8B5CA", textTransform: "uppercase", letterSpacing: "0.08em", margin: "0 0 4px" }}>
+              Overall Readiness
+            </p>
+            <p style={{ fontSize: "1.5rem", fontWeight: 700, color: "#F8FAFC", margin: "0 0 4px" }}>
+              {overallReadiness >= 75 ? "Strong" : overallReadiness >= 50 ? "Developing" : "Needs Work"}
+            </p>
+            <p style={{ fontSize: "0.875rem", color: "#A8B5CA", margin: 0 }}>
+              {allEvaluated.length} of {skills.length} skills assessed
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Skill gaps */}
       {gaps.length > 0 && (
         <div
           style={{
-            background: "rgba(245,185,66,0.08)",
-            border: "1px solid rgba(245,185,66,0.2)",
-            borderRadius: 8,
+            backgroundColor: "rgba(245,158,11,0.08)",
+            border: "1px solid rgba(245,158,11,0.2)",
+            borderRadius: 12,
             padding: "1rem",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-            <AlertTriangle size={16} style={{ color: "#F5B942" }} />
-            <span style={{ fontWeight: 600, color: "#F5B942", fontSize: "0.875rem" }}>
-              Skill Gaps Identified
+            <AlertTriangle size={16} style={{ color: "#F59E0B" }} />
+            <span style={{ fontWeight: 600, color: "#F59E0B", fontSize: "0.875rem" }}>
+              Skill Gaps — Below 60% Threshold
             </span>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {gaps.map((s) => (
-              <span key={s.skill} className="badge-warning">{s.skill}</span>
+              <span
+                key={s.skill}
+                style={{
+                  fontSize: "0.75rem",
+                  fontWeight: 500,
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  backgroundColor: "rgba(245,158,11,0.15)",
+                  color: "#F59E0B",
+                  border: "1px solid rgba(245,158,11,0.3)",
+                }}
+              >
+                {s.skill} · {s.level}%
+              </span>
             ))}
           </div>
         </div>
       )}
 
       {/* Two-column: skills + radar */}
-      <div className="grid gap-6" style={{ gridTemplateColumns: "1fr 340px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: "1.5rem" }}>
         {/* Skills by category */}
-        <div className="space-y-5">
+        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           {Object.entries(categorised).map(([cat, catSkills]) => (
-            <div key={cat} className="card" style={{ padding: "1.25rem" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #26384B" }}>
-                <span style={{ color: "#32DCEB" }}>{categoryIcon(cat)}</span>
-                <span style={{ fontWeight: 600, color: "#F4F7FB" }}>{cat}</span>
-                <span className="badge-slate" style={{ marginLeft: "auto" }}>{catSkills.length}</span>
+            <div key={cat} style={CARD_STYLE}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #263B5B" }}>
+                <span style={{ color: "#27C7D9" }}>{categoryIcon(cat)}</span>
+                <span style={{ fontWeight: 600, color: "#F8FAFC" }}>{cat}</span>
+                <span
+                  style={{
+                    marginLeft: "auto",
+                    fontSize: "0.7rem",
+                    fontWeight: 600,
+                    padding: "1px 8px",
+                    borderRadius: 999,
+                    backgroundColor: "rgba(39,199,217,0.1)",
+                    color: "#27C7D9",
+                    border: "1px solid rgba(39,199,217,0.2)",
+                  }}
+                >
+                  {catSkills.length}
+                </span>
               </div>
-              <div className="space-y-4">
+              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 {catSkills.map((s) => {
                   const isHighEval = s.evaluated && s.level >= 60;
                   const isLowEval = s.evaluated && s.level < 60;
@@ -930,43 +1100,43 @@ export function Twin({ user }: { user: User }) {
                   return (
                     <div key={s.skill}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, gap: 8 }}>
-                        <span style={{ fontWeight: 500, color: "#F4F7FB", fontSize: "0.875rem" }}>
+                        <span style={{ fontWeight: 500, color: "#F8FAFC", fontSize: "0.875rem" }}>
                           {s.skill}
                         </span>
                         <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
                           {s.evaluated && (
-                            <span style={{ fontSize: "0.75rem", color: isLowEval ? "#F5B942" : "#32DCEB" }}>
+                            <span style={{ fontSize: "0.75rem", color: isLowEval ? "#F59E0B" : "#27C7D9" }}>
                               {s.level}%
                             </span>
                           )}
                           {s.demo ? (
-                            <span className="badge-slate">Demo</span>
+                            <span style={{ fontSize: "0.65rem", padding: "1px 7px", borderRadius: 999, backgroundColor: "rgba(168,181,202,0.1)", color: "#A8B5CA", border: "1px solid rgba(168,181,202,0.2)" }}>Demo</span>
                           ) : !s.evaluated ? (
-                            <span className="badge-slate">Not assessed</span>
+                            <span style={{ fontSize: "0.65rem", padding: "1px 7px", borderRadius: 999, backgroundColor: "rgba(168,181,202,0.1)", color: "#A8B5CA", border: "1px solid rgba(168,181,202,0.2)" }}>Not assessed</span>
                           ) : isHighEval ? (
-                            <span className="badge-cy">Assessed</span>
+                            <span style={{ fontSize: "0.65rem", padding: "1px 7px", borderRadius: 999, backgroundColor: "rgba(39,199,217,0.1)", color: "#27C7D9", border: "1px solid rgba(39,199,217,0.2)" }}>Assessed</span>
                           ) : (
-                            <span className="badge-warning">Needs work</span>
+                            <span style={{ fontSize: "0.65rem", padding: "1px 7px", borderRadius: 999, backgroundColor: "rgba(245,158,11,0.1)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.2)" }}>Needs work</span>
                           )}
                         </div>
                       </div>
-                      <div style={{ background: "#26384B", borderRadius: 4, height: 8 }}>
+                      <div style={{ background: "#263B5B", borderRadius: 4, height: 8 }}>
                         <div
                           style={{
                             height: 8,
                             borderRadius: 4,
                             width: `${s.level}%`,
                             background: isHighEval
-                              ? "linear-gradient(90deg, #32DCEB, #39CDBB)"
+                              ? "#27C7D9"
                               : isLowEval
-                              ? "#F5B942"
-                              : "#26384B",
+                              ? "#F59E0B"
+                              : "#263B5B",
                             transition: "width 0.7s ease",
                           }}
                         />
                       </div>
                       {evidenceCount > 0 && (
-                        <p style={{ fontSize: "0.7rem", color: "#9BAABD", marginTop: 3 }}>
+                        <p style={{ fontSize: "0.7rem", color: "#A8B5CA", marginTop: 3 }}>
                           {evidenceCount} evidence item{evidenceCount !== 1 ? "s" : ""}
                         </p>
                       )}
@@ -978,56 +1148,56 @@ export function Twin({ user }: { user: User }) {
           ))}
 
           {skills.length === 0 && !twinErr && (
-            <p style={{ color: "#9BAABD", fontSize: "0.875rem" }}>
+            <div style={{ textAlign: "center", padding: "3rem", color: "#A8B5CA", fontSize: "0.875rem" }}>
               {isManager && !selectedUid
                 ? "Select a team member to view their digital twin."
                 : "No skill data available yet."}
-            </p>
+            </div>
           )}
         </div>
 
         {/* Right: radar + evidence */}
-        <div className="space-y-5">
+        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           {/* Radar chart */}
-          <div className="card" style={{ padding: "1.25rem" }}>
-            <h3 style={{ fontWeight: 600, color: "#F4F7FB", fontSize: "0.9rem", marginBottom: 12 }}>
+          <div style={CARD_STYLE}>
+            <h3 style={{ fontWeight: 600, color: "#F8FAFC", fontSize: "0.9rem", marginBottom: 12 }}>
               Competency Overview
             </h3>
             <ResponsiveContainer width="100%" height={220}>
               <RadarChart data={radarData}>
-                <PolarGrid stroke="#26384B" />
+                <PolarGrid stroke="#263B5B" />
                 <PolarAngleAxis
                   dataKey="skill"
-                  tick={{ fill: "#9BAABD", fontSize: 10 }}
+                  tick={{ fill: "#A8B5CA", fontSize: 10 }}
                 />
                 <Radar
                   dataKey="value"
-                  stroke="#32DCEB"
-                  fill="#32DCEB"
+                  stroke="#27C7D9"
+                  fill="#27C7D9"
                   fillOpacity={0.15}
                 />
               </RadarChart>
             </ResponsiveContainer>
-            <p style={{ fontSize: "0.75rem", color: "#9BAABD", textAlign: "center", marginTop: 6 }}>
+            <p style={{ fontSize: "0.75rem", color: "#A8B5CA", textAlign: "center", marginTop: 6 }}>
               Based on your Digital Twin data
             </p>
           </div>
 
           {/* Evidence timeline */}
-          <div className="card" style={{ padding: "1.25rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, paddingBottom: 10, borderBottom: "1px solid #26384B" }}>
-              <Activity size={16} style={{ color: "#32DCEB" }} />
-              <span style={{ fontWeight: 600, color: "#F4F7FB", fontSize: "0.875rem" }}>
+          <div style={CARD_STYLE}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, paddingBottom: 10, borderBottom: "1px solid #263B5B" }}>
+              <Activity size={16} style={{ color: "#27C7D9" }} />
+              <span style={{ fontWeight: 600, color: "#F8FAFC", fontSize: "0.875rem" }}>
                 Evidence Timeline
               </span>
             </div>
 
             {sortedEvidence.length === 0 ? (
-              <p style={{ color: "#9BAABD", fontSize: "0.8rem" }}>
+              <p style={{ color: "#A8B5CA", fontSize: "0.8rem" }}>
                 Complete a simulation to generate evidence.
               </p>
             ) : (
-              <div className="space-y-3" style={{ maxHeight: 320, overflowY: "auto" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", maxHeight: 320, overflowY: "auto" }}>
                 {sortedEvidence.map((ev, i) => {
                   const isSimSource = ev.source.toLowerCase().includes("sim");
                   const ts = ev.at ?? ev.created_at;
@@ -1038,36 +1208,48 @@ export function Twin({ user }: { user: User }) {
                         display: "flex",
                         gap: 10,
                         paddingBottom: 10,
-                        borderBottom: "1px solid rgba(38,56,75,0.5)",
+                        borderBottom: "1px solid rgba(38,59,91,0.5)",
                       }}
                     >
                       <div style={{ marginTop: 2 }}>
                         {isSimSource ? (
-                          <Zap size={14} style={{ color: "#32DCEB" }} />
+                          <Zap size={14} style={{ color: "#27C7D9" }} />
                         ) : (
-                          <BookOpen size={14} style={{ color: "#39CDBB" }} />
+                          <BookOpen size={14} style={{ color: "#7155E8" }} />
                         )}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 3 }}>
-                          <span className="badge-cy" style={{ fontSize: "0.7rem" }}>{ev.skill}</span>
+                          <span
+                            style={{
+                              fontSize: "0.7rem",
+                              fontWeight: 600,
+                              padding: "1px 7px",
+                              borderRadius: 999,
+                              backgroundColor: "rgba(39,199,217,0.1)",
+                              color: "#27C7D9",
+                              border: "1px solid rgba(39,199,217,0.2)",
+                            }}
+                          >
+                            {ev.skill}
+                          </span>
                           <span
                             style={{
                               fontSize: "0.75rem",
                               fontWeight: 600,
-                              color: ev.delta >= 0 ? "#32D583" : "#F06472",
+                              color: ev.delta >= 0 ? "#22C55E" : "#F43F5E",
                             }}
                           >
                             {ev.delta >= 0 ? `+${ev.delta}` : `${ev.delta}`}
                           </span>
                           {ts && (
-                            <span style={{ fontSize: "0.7rem", color: "#9BAABD" }}>
+                            <span style={{ fontSize: "0.7rem", color: "#A8B5CA" }}>
                               {relativeTime(ts)}
                             </span>
                           )}
                         </div>
                         {ev.note && (
-                          <p style={{ fontSize: "0.75rem", color: "#9BAABD", lineHeight: 1.4 }}>{ev.note}</p>
+                          <p style={{ fontSize: "0.75rem", color: "#A8B5CA", lineHeight: 1.4, margin: 0 }}>{ev.note}</p>
                         )}
                       </div>
                     </div>
@@ -1077,7 +1259,7 @@ export function Twin({ user }: { user: User }) {
             )}
 
             {twinData?.note && (
-              <p style={{ fontSize: "0.75rem", color: "#9BAABD", marginTop: 8 }}>{twinData.note}</p>
+              <p style={{ fontSize: "0.75rem", color: "#A8B5CA", marginTop: 8 }}>{twinData.note}</p>
             )}
           </div>
         </div>
@@ -1108,18 +1290,21 @@ interface TrainingItem {
   status: string;
 }
 
-function kindBadge(kind: string): string {
+function kindBadgeStyle(kind: string): React.CSSProperties {
   const k = (kind ?? "").toLowerCase();
-  if (k === "video") return "badge-cy";
-  if (k === "practice") return "badge-teal";
-  if (k === "quiz") return "badge-electric";
-  return "badge-slate";
+  if (k === "video")
+    return { backgroundColor: "rgba(39,199,217,0.1)", color: "#27C7D9", border: "1px solid rgba(39,199,217,0.2)" };
+  if (k === "practice")
+    return { backgroundColor: "rgba(113,85,232,0.1)", color: "#7155E8", border: "1px solid rgba(113,85,232,0.2)" };
+  if (k === "quiz")
+    return { backgroundColor: "rgba(65,105,245,0.1)", color: "#4169F5", border: "1px solid rgba(65,105,245,0.2)" };
+  return { backgroundColor: "rgba(168,181,202,0.1)", color: "#A8B5CA", border: "1px solid rgba(168,181,202,0.2)" };
 }
 
-function statusColor(status: string): string {
-  if (status === "done") return "rgba(50,213,131,1)";
-  if (status === "in_progress") return "rgba(245,185,66,1)";
-  return "#9BAABD";
+function statusDotColor(status: string): string {
+  if (status === "done") return "#22C55E";
+  if (status === "in_progress") return "#F59E0B";
+  return "#A8B5CA";
 }
 
 export function Skills({ user }: { user: User }) {
@@ -1146,29 +1331,37 @@ export function Skills({ user }: { user: User }) {
     );
   };
 
+  // Compute completion percentage for the progress bar
+  const completedCount = (mine ?? []).filter((t) => t.status === "done").length;
+  const totalCount = (mine ?? []).length;
+  const completionPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1.5rem" }}>
         {/* Left: Recommended modules */}
-        <div className="space-y-4">
+        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <TrendingUp size={18} style={{ color: "#32DCEB" }} />
-            <h2 style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F4F7FB" }}>
+            <TrendingUp size={18} style={{ color: "#27C7D9" }} />
+            <h2 style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F8FAFC", margin: 0 }}>
               Skill Gap Recommendations
             </h2>
           </div>
 
           {/* Gap chips */}
           {rec && rec.gaps.length > 0 && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 4 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {rec.gaps.map((gap) => (
                 <span
                   key={gap}
-                  className="chip"
                   style={{
-                    background: "rgba(245,185,66,0.1)",
-                    color: "#F5B942",
-                    border: "1px solid rgba(245,185,66,0.25)",
+                    fontSize: "0.75rem",
+                    fontWeight: 500,
+                    padding: "2px 10px",
+                    borderRadius: 999,
+                    backgroundColor: "rgba(245,158,11,0.1)",
+                    color: "#F59E0B",
+                    border: "1px solid rgba(245,158,11,0.25)",
                   }}
                 >
                   {gap}
@@ -1180,25 +1373,51 @@ export function Skills({ user }: { user: User }) {
           {!rec ? (
             <Skeleton rows={2} />
           ) : rec.modules.length === 0 ? (
-            <div className="card-sm" style={{ padding: "1.5rem", textAlign: "center" }}>
-              <p style={{ color: "#9BAABD", fontSize: "0.875rem" }}>
+            <div style={{ ...CARD_SM_STYLE, padding: "1.5rem", textAlign: "center" }}>
+              <p style={{ color: "#A8B5CA", fontSize: "0.875rem", margin: 0 }}>
                 No recommendations — your skills are up to date!
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
               {rec.modules.map((m) => (
-                <div key={m.id} className="card-sm card-hover" style={{ padding: "1rem" }}>
+                <div
+                  key={m.id}
+                  style={{ ...CARD_SM_STYLE, cursor: "default" }}
+                >
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
-                    <span className="tag">{m.skill}</span>
-                    <span className={kindBadge(m.kind)}>{m.kind}</span>
+                    <span
+                      style={{
+                        fontSize: "0.7rem",
+                        fontWeight: 600,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        backgroundColor: "rgba(65,105,245,0.1)",
+                        color: "#4169F5",
+                        border: "1px solid rgba(65,105,245,0.2)",
+                      }}
+                    >
+                      {m.skill}
+                    </span>
+                    <span
+                      style={{
+                        ...kindBadgeStyle(m.kind),
+                        fontSize: "0.65rem",
+                        fontWeight: 600,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        textTransform: "capitalize",
+                      }}
+                    >
+                      {m.kind}
+                    </span>
                   </div>
-                  <p style={{ fontWeight: 700, color: "#F4F7FB", fontSize: "0.9rem", marginBottom: 4 }}>
+                  <p style={{ fontWeight: 700, color: "#F8FAFC", fontSize: "0.9rem", marginBottom: 4 }}>
                     {m.title}
                   </p>
                   <p
                     style={{
-                      color: "#9BAABD",
+                      color: "#A8B5CA",
                       fontSize: "0.8rem",
                       marginBottom: 10,
                       display: "-webkit-box",
@@ -1213,8 +1432,7 @@ export function Skills({ user }: { user: User }) {
                   {user.role === "manager" && (
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
                       <select
-                        className="field"
-                        style={{ flex: 1, minWidth: 140 }}
+                        style={{ ...INPUT_STYLE, flex: 1, minWidth: 140 }}
                         value={assignTarget}
                         onChange={(e) => setAssignTarget(Number(e.target.value))}
                       >
@@ -1224,7 +1442,7 @@ export function Skills({ user }: { user: User }) {
                         ))}
                       </select>
                       <button
-                        className="btn"
+                        style={{ ...BTN_PRIMARY_STYLE, opacity: !assignTarget || assignLoading[m.id] ? 0.5 : 1 }}
                         disabled={!assignTarget || assignLoading[m.id]}
                         onClick={() => handleAssign(m.id)}
                       >
@@ -1242,44 +1460,85 @@ export function Skills({ user }: { user: User }) {
         </div>
 
         {/* Right: My Training */}
-        <div className="space-y-4">
+        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <BookOpen size={18} style={{ color: "#32DCEB" }} />
-            <h2 style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F4F7FB" }}>
+            <BookOpen size={18} style={{ color: "#27C7D9" }} />
+            <h2 style={{ fontWeight: 700, fontSize: "1.1rem", color: "#F8FAFC", margin: 0 }}>
               My Training
             </h2>
           </div>
 
+          {/* Completion progress bar */}
+          {mine && mine.length > 0 && (
+            <div style={{ ...CARD_SM_STYLE }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                <span style={{ fontSize: "0.8rem", color: "#A8B5CA" }}>Completion</span>
+                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#4169F5" }}>{completionPct}%</span>
+              </div>
+              <div style={{ background: "#263B5B", borderRadius: 4, height: 8 }}>
+                <div
+                  style={{
+                    height: 8,
+                    borderRadius: 4,
+                    background: "#4169F5",
+                    width: `${completionPct}%`,
+                    transition: "width 0.7s ease",
+                  }}
+                />
+              </div>
+              <p style={{ fontSize: "0.75rem", color: "#A8B5CA", marginTop: 6 }}>
+                {completedCount} of {totalCount} modules completed
+              </p>
+            </div>
+          )}
+
           {!mine ? (
             <Skeleton rows={2} />
           ) : mine.length === 0 ? (
-            <div className="card-sm" style={{ padding: "1.5rem", textAlign: "center" }}>
-              <p style={{ color: "#9BAABD", fontSize: "0.875rem" }}>No training assigned yet.</p>
+            <div style={{ ...CARD_SM_STYLE, padding: "1.5rem", textAlign: "center" }}>
+              <p style={{ color: "#A8B5CA", fontSize: "0.875rem", margin: 0 }}>No training assigned yet.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
               {mine.map((t) => (
-                <div key={t.id} className="card-sm" style={{ padding: "1rem" }}>
+                <div key={t.id} style={CARD_SM_STYLE}>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                    <span style={{ fontWeight: 700, color: "#F4F7FB", fontSize: "0.9rem", flex: 1 }}>
+                    <span style={{ fontWeight: 700, color: "#F8FAFC", fontSize: "0.9rem", flex: 1 }}>
                       {t.title}
                     </span>
-                    <div
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: "50%",
-                        background: statusColor(t.status),
-                        flexShrink: 0,
-                        marginTop: 6,
-                      }}
-                    />
+                    {/* Completion badge */}
+                    {t.status === "done" && (
+                      <CheckCircle size={16} style={{ color: "#22C55E", flexShrink: 0 }} />
+                    )}
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span className="badge-cy" style={{ fontSize: "0.7rem" }}>{t.skill}</span>
+                    <span
+                      style={{
+                        fontSize: "0.7rem",
+                        fontWeight: 600,
+                        padding: "1px 7px",
+                        borderRadius: 999,
+                        backgroundColor: "rgba(39,199,217,0.1)",
+                        color: "#27C7D9",
+                        border: "1px solid rgba(39,199,217,0.2)",
+                      }}
+                    >
+                      {t.skill}
+                    </span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: "50%",
+                          background: statusDotColor(t.status),
+                          flexShrink: 0,
+                          display: "inline-block",
+                        }}
+                      />
+                    </div>
                     <select
-                      className="field"
-                      style={{ maxWidth: 160, fontSize: "0.8rem" }}
+                      style={{ ...INPUT_STYLE, maxWidth: 160, fontSize: "0.8rem" }}
                       value={t.status}
                       onChange={(e) => handleStatusChange(t.id, e.target.value)}
                     >
@@ -1288,7 +1547,7 @@ export function Skills({ user }: { user: User }) {
                       <option value="done">Done</option>
                     </select>
                   </div>
-                  <p style={{ fontSize: "0.75rem", color: "#9BAABD", fontStyle: "italic", marginTop: 8 }}>
+                  <p style={{ fontSize: "0.75rem", color: "#A8B5CA", fontStyle: "italic", marginTop: 8, marginBottom: 0 }}>
                     Skill levels only update after passing a simulation.
                   </p>
                 </div>
