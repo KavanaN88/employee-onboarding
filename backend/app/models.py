@@ -1,0 +1,55 @@
+from datetime import datetime
+from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey, JSON, Date
+from .db import Base
+now = datetime.utcnow
+def pk(): return Column(Integer, primary_key=True)
+def fk(t, null=True): return Column(Integer, ForeignKey(t), nullable=null)
+class Department(Base):
+    __tablename__ = "departments"; id = pk(); code = Column(String(12), unique=True); name = Column(String(80)); description = Column(Text)
+class User(Base):  # users + employees (employee_code / department / manager live here)
+    __tablename__ = "users"; id = pk(); email = Column(String(120), unique=True, index=True); name = Column(String(100))
+    password_hash = Column(String(120), nullable=True); role = Column(String(12))  # employee | manager | hr
+    active = Column(Boolean, default=False); activation_token = Column(String(64), nullable=True)
+    employee_code = Column(String(20), unique=True, nullable=True); department_id = fk("departments.id"); manager_id = fk("users.id")
+    joined_on = Column(Date, nullable=True); created_at = Column(DateTime, default=now)
+class Candidate(Base):
+    __tablename__ = "candidates"; id = pk(); name = Column(String(100)); email = Column(String(120)); resume_text = Column(Text)
+    parsed = Column(JSON); recommendations = Column(JSON); interview_notes = Column(Text, nullable=True)
+    status = Column(String(20), default="review")  # review | approved  (never auto-rejected)
+    approved_by = fk("users.id"); created_at = Column(DateTime, default=now)
+class CompanyDocument(Base):
+    __tablename__ = "company_documents"; id = pk(); title = Column(String(150)); content = Column(Text)
+    audience = Column(String(40), default="employee,manager,hr"); approved = Column(Boolean, default=True)
+class OnboardingTask(Base):
+    __tablename__ = "onboarding_tasks"; id = pk(); user_id = fk("users.id"); title = Column(String(150)); day = Column(String(30)); done = Column(Boolean, default=False)
+class Simulation(Base):
+    __tablename__ = "simulations"; id = pk(); slug = Column(String(40), unique=True); title = Column(String(120)); difficulty = Column(String(10))
+    incident = Column(Text); logs = Column(Text); files = Column(JSON); hints = Column(JSON)
+class SimulationAttempt(Base):
+    __tablename__ = "simulation_attempts"; id = pk(); user_id = fk("users.id"); simulation_id = fk("simulations.id")
+    fix = Column(Text); explanation = Column(Text); hints_used = Column(Integer, default=0); scores = Column(JSON); feedback = Column(JSON); created_at = Column(DateTime, default=now)
+class SkillProfile(Base):
+    __tablename__ = "skill_profiles"; id = pk(); user_id = fk("users.id"); skill = Column(String(60)); level = Column(Integer, default=0)
+    evaluated = Column(Boolean, default=False); is_demo = Column(Boolean, default=False)
+class SkillEvidence(Base):
+    __tablename__ = "skill_evidence"; id = pk(); user_id = fk("users.id"); skill = Column(String(60)); delta = Column(Integer); source = Column(String(80)); note = Column(Text); created_at = Column(DateTime, default=now)
+class TrainingModule(Base):
+    __tablename__ = "training_modules"; id = pk(); skill = Column(String(60)); title = Column(String(150)); description = Column(Text); kind = Column(String(20), default="exercise")
+class EmployeeTraining(Base):
+    __tablename__ = "employee_training"; id = pk(); user_id = fk("users.id"); module_id = fk("training_modules.id"); status = Column(String(15), default="assigned"); assigned_by = fk("users.id")
+class WorkTask(Base):
+    __tablename__ = "work_tasks"; id = pk(); title = Column(String(150)); assignee_id = fk("users.id"); assigner_id = fk("users.id")
+    priority = Column(String(10), default="medium"); status = Column(String(15), default="todo"); due = Column(Date, nullable=True); blocker = Column(Text, nullable=True)
+class DailyReport(Base):
+    __tablename__ = "daily_reports"; id = pk(); user_id = fk("users.id"); raw_text = Column(Text); summary = Column(JSON); created_at = Column(DateTime, default=now)
+class Notification(Base):
+    __tablename__ = "notifications"; id = pk(); user_id = fk("users.id"); title = Column(String(150)); body = Column(Text); read = Column(Boolean, default=False); created_at = Column(DateTime, default=now)
+class Feedback(Base):
+    __tablename__ = "employee_feedback"; id = pk(); user_id = fk("users.id"); topic = Column(String(80)); text = Column(Text); created_at = Column(DateTime, default=now)
+class OrgIssue(Base):
+    __tablename__ = "organizational_issues"; id = pk(); title = Column(String(200)); evidence = Column(Text); severity = Column(String(10)); process = Column(String(80))
+    status = Column(String(15), default="open"); reviewer_id = fk("users.id"); created_at = Column(DateTime, default=now)
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"; id = pk(); user_id = fk("users.id"); role = Column(String(10)); text = Column(Text); sources = Column(JSON); created_at = Column(DateTime, default=now)
+class AuditLog(Base):
+    __tablename__ = "audit_logs"; id = pk(); user_id = fk("users.id"); action = Column(String(80)); detail = Column(Text); created_at = Column(DateTime, default=now)
