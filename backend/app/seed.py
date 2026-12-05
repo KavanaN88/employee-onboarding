@@ -46,7 +46,17 @@ def seed_jobs(db):
     db.commit()
 
 def run():
-    Base.metadata.drop_all(engine); Base.metadata.create_all(engine); db = SessionLocal()
+    Base.metadata.create_all(engine); db = SessionLocal()
+    if db.query(m.Department).count() > 0:
+        # Data already seeded; run idempotent sub-seeds only
+        seed_jobs(db)
+        seed_shadow(db)
+        seed_twin_data(db)
+        seed_copilot(db)
+        seed_dependencies(db)
+        db.close()
+        print("Seeded (incremental). Logins: hr@demo.io / manager@demo.io / dev@demo.io  password Demo@1234")
+        return
     deps = [m.Department(code=c, name=n, description=d) for c, n, d in [("BACKEND", "Backend Engineering", "APIs, services and data."), ("FRONT", "Frontend Engineering", "Web experiences."), ("DEVOPS", "Platform & DevOps", "CI/CD and infrastructure."), ("HR", "People Operations", "Hiring and culture.")]]
     db.add_all(deps); db.commit(); pw = hash_pw("Demo@1234")
     hr = m.User(email="hr@demo.io", name="Hana Rao (HR)", role="hr", active=True, password_hash=pw, department_id=deps[3].id)
