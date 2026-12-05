@@ -253,7 +253,7 @@ export default function Welcome() {
             style={{ height: "100%", minHeight: 420 }}
           >
             <img
-              src="/images/nexo-building.jpg"
+              src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&q=85"
               alt="Readiness Lab office"
               style={{
                 objectFit: "cover",

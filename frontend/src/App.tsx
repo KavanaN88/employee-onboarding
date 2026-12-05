@@ -39,6 +39,7 @@ import { Portal } from "./pages/Portal";
 import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import Copilot from "./pages/Copilot";
+import Dependencies from "./pages/Dependencies";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -83,6 +84,7 @@ const NAV_GROUPS: NavGroup[] = [
       { key: "reverse",   label: "Reverse Onboarding",  icon: <RefreshCw size={18} />,     roles: ["hr", "employee"] },
       { key: "portal",    label: "Manager Portal",      icon: <BarChart3 size={18} />,      roles: ["manager"] },
       { key: "analytics", label: "Analytics & Reports", icon: <TrendingUp size={18} />,    roles: ["manager", "hr"] },
+      { key: "dependencies", label: "Dependency Intel", icon: <Network size={18} />, roles: ["employee", "manager", "hr"] },
     ],
   },
   {
@@ -1160,6 +1162,8 @@ function AuthenticatedShell({
         return <Settings user={user} />;
       case "copilot":
         return <Copilot user={user} />;
+      case "dependencies":
+        return <Dependencies userRole={user.role} />;
       default:
         return <Dashboard user={user} setPage={setPage} />;
     }
@@ -1181,7 +1185,7 @@ function AuthenticatedShell({
           position: "fixed",
           inset: 0,
           zIndex: 0,
-          backgroundImage: "url('/images/nexo-building.jpg')",
+          backgroundImage: "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1600&q=90')",
           backgroundSize: "cover",
           backgroundPosition: "center right",
           backgroundRepeat: "no-repeat",

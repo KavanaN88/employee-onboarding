@@ -69,3 +69,24 @@ export const deleteConversation = (id: number) =>
   api<any>(`/copilot/conversations/${id}`, { method: 'DELETE' });
 export const sendCopilotMessage = (conversationId: number, content: string) =>
   api<any>(`/copilot/conversations/${conversationId}/messages`, { method: 'POST', body: { content } });
+
+export const getMyDependencies = () => api<any[]>('/dependencies/my')
+export const createDependency = (data: any) => api<any>('/dependencies', { method: 'POST', body: data })
+export const getDependency = (id: number) => api<any>(`/dependencies/${id}`)
+export const getDependencyChain = (id: number) => api<any>(`/dependencies/${id}/chain`)
+export const requestOwner = (id: number, data: any) => api<any>(`/dependencies/${id}/request-owner`, { method: 'POST', body: data })
+export const sendReminder = (id: number) => api<any>(`/dependencies/${id}/send-reminder`, { method: 'POST', body: {} })
+export const resolveDependency = (id: number, note: string) => api<any>(`/dependencies/${id}/resolve`, { method: 'POST', body: { resolution_note: note } })
+export const escalateDependency = (id: number, reason: string) => api<any>(`/dependencies/${id}/escalate`, { method: 'POST', body: { reason } })
+export const aiAnalyzeDependencies = (task: string, context: string) => api<any>('/dependencies/ai-analyze', { method: 'POST', body: { task_description: task, context } })
+export const getDependencyAnalytics = () => api<any>('/dependencies/analytics')
+export const getTeamDependencies = () => api<any[]>('/dependencies/team')
+export const assignDepOwner = (id: number, data: any) => api<any>(`/dependencies/${id}/assign-owner`, { method: 'POST', body: data })
+export const getAllDependenciesAdmin = (params?: { status?: string; priority?: string; skip?: number; limit?: number }) => {
+  const qs = new URLSearchParams()
+  if (params?.status) qs.set('status', params.status)
+  if (params?.priority) qs.set('priority', params.priority)
+  if (params?.skip != null) qs.set('skip', String(params.skip))
+  if (params?.limit != null) qs.set('limit', String(params.limit))
+  return api<any[]>(`/dependencies/admin/all?${qs.toString()}`)
+}

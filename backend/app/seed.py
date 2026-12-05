@@ -74,6 +74,7 @@ def run():
     seed_shadow(db)
     seed_twin_data(db)
     seed_copilot(db)
+    seed_dependencies(db)
     db.close()
     print("Seeded. Logins: hr@demo.io / manager@demo.io / dev@demo.io  password Demo@1234")
 
@@ -722,6 +723,62 @@ def seed_copilot(db):
     ]
     db.add_all(messages)
     db.commit()
+
+
+def seed_dependencies(db):
+    from .models import Dependency, DependencyOwner, DependencyRelationship, DepartmentResponsibility
+    from datetime import datetime
+    dev_user = db.query(m.User).filter_by(email="dev@demo.io").first()
+    hr_user = db.query(m.User).filter_by(email="hr@demo.io").first()
+    if not dev_user:
+        return
+
+    responsibilities = [
+        {"department_name": "IT", "responsibility_area": "Server Access & Infrastructure", "contact_name": "Anita Verma", "contact_designation": "IT Administrator"},
+        {"department_name": "DevOps", "responsibility_area": "Environment Configuration & Deployment", "contact_name": "Ravi Kumar", "contact_designation": "DevOps Engineer"},
+        {"department_name": "Engineering", "responsibility_area": "Architecture Guidance & Technical Review", "contact_name": "Priya Sharma", "contact_designation": "Tech Lead"},
+        {"department_name": "HR", "responsibility_area": "Employee Onboarding & Access Provisioning", "contact_name": "Hana Rao", "contact_designation": "HR Manager", "responsible_user_id": hr_user.id if hr_user else None},
+    ]
+    for r in responsibilities:
+        exists = db.query(DepartmentResponsibility).filter_by(department_name=r["department_name"]).first()
+        if not exists:
+            db.add(DepartmentResponsibility(**r))
+    db.flush()
+
+    existing = db.query(Dependency).filter_by(employee_id=dev_user.id).first()
+    if not existing:
+        dep1 = Dependency(
+            employee_id=dev_user.id, title="Development Server Access",
+            description="Need SSH access to development server to deploy the Employee Management API",
+            task_context="Deploy Employee Management API to development environment",
+            dependency_type="access", status="pending", priority="high",
+            ai_next_action="Contact IT Administrator Anita Verma to request server access credentials"
+        )
+        db.add(dep1); db.flush()
+
+        dep2 = Dependency(
+            employee_id=dev_user.id, title="Environment Configuration",
+            description="Need approved deployment configuration files and environment variables",
+            task_context="Deploy Employee Management API to development environment",
+            dependency_type="technical", status="pending", priority="high",
+            ai_next_action="Request environment config from DevOps Engineer after server access is granted"
+        )
+        db.add(dep2); db.flush()
+
+        dep3 = Dependency(
+            employee_id=dev_user.id, title="Architecture Guidance",
+            description="Need to understand approved deployment workflow and system architecture",
+            task_context="Deploy Employee Management API to development environment",
+            dependency_type="knowledge", status="in_progress", priority="medium",
+            ai_next_action="Schedule meeting with Tech Lead to review deployment architecture"
+        )
+        db.add(dep3); db.flush()
+
+        db.add(DependencyOwner(dependency_id=dep1.id, owner_name="Anita Verma", owner_designation="IT Administrator", owner_department="IT", request_status="sent", requested_at=datetime.utcnow()))
+        db.add(DependencyOwner(dependency_id=dep2.id, owner_name="Ravi Kumar", owner_designation="DevOps Engineer", owner_department="DevOps", request_status="not_sent"))
+        db.add(DependencyOwner(dependency_id=dep3.id, owner_name="Priya Sharma", owner_designation="Tech Lead", owner_department="Engineering", request_status="acknowledged"))
+        db.add(DependencyRelationship(dependency_id=dep2.id, depends_on_id=dep1.id, relationship_type="sequential"))
+        db.commit()
 
 
 if __name__ == "__main__": run()

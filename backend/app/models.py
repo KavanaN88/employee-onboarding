@@ -137,3 +137,72 @@ class CopilotMessage(Base):
     message_type = Column(String(20), default="text")  # text, code, error
     created_at = Column(DateTime, default=datetime.utcnow)
     conversation = relationship("CopilotConversation", back_populates="messages")
+
+class Dependency(Base):
+    __tablename__ = "dependencies"
+    id = Column(Integer, primary_key=True, index=True)
+    employee_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text)
+    task_context = Column(Text)  # what task is being blocked
+    dependency_type = Column(String(50))  # access/knowledge/approval/resource/technical/documentation
+    status = Column(String(30), default="pending")  # pending/in_progress/resolved/overdue/escalated
+    priority = Column(String(20), default="medium")  # low/medium/high/critical
+    due_date = Column(DateTime, nullable=True)
+    resolved_at = Column(DateTime, nullable=True)
+    ai_analysis = Column(Text, nullable=True)
+    ai_next_action = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+
+class DependencyOwner(Base):
+    __tablename__ = "dependency_owners"
+    id = Column(Integer, primary_key=True)
+    dependency_id = Column(Integer, ForeignKey("dependencies.id", ondelete="CASCADE"))
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    owner_name = Column(String(100))
+    owner_designation = Column(String(100))
+    owner_department = Column(String(100))
+    contact_info = Column(String(200), nullable=True)
+    request_status = Column(String(30), default="not_sent")  # not_sent/sent/acknowledged/completed
+    requested_at = Column(DateTime, nullable=True)
+    reminder_count = Column(Integer, default=0)
+    last_reminder_at = Column(DateTime, nullable=True)
+
+class DependencyRelationship(Base):
+    __tablename__ = "dependency_relationships"
+    id = Column(Integer, primary_key=True)
+    dependency_id = Column(Integer, ForeignKey("dependencies.id", ondelete="CASCADE"))
+    depends_on_id = Column(Integer, ForeignKey("dependencies.id", ondelete="CASCADE"))
+    relationship_type = Column(String(30), default="blocks")  # blocks/parallel/sequential
+
+class DependencyUpdate(Base):
+    __tablename__ = "dependency_updates"
+    id = Column(Integer, primary_key=True)
+    dependency_id = Column(Integer, ForeignKey("dependencies.id", ondelete="CASCADE"))
+    updated_by = Column(Integer, ForeignKey("users.id"))
+    update_type = Column(String(30))  # status_change/comment/escalation/resolution
+    old_status = Column(String(30), nullable=True)
+    new_status = Column(String(30), nullable=True)
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class DependencyEscalation(Base):
+    __tablename__ = "dependency_escalations"
+    id = Column(Integer, primary_key=True)
+    dependency_id = Column(Integer, ForeignKey("dependencies.id", ondelete="CASCADE"))
+    escalated_by = Column(Integer, ForeignKey("users.id"))
+    escalated_to = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reason = Column(Text)
+    escalated_at = Column(DateTime, default=datetime.utcnow)
+    resolved_at = Column(DateTime, nullable=True)
+
+class DepartmentResponsibility(Base):
+    __tablename__ = "department_responsibilities"
+    id = Column(Integer, primary_key=True)
+    department_name = Column(String(100), nullable=False)
+    responsibility_area = Column(String(200))
+    responsible_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    contact_name = Column(String(100))
+    contact_designation = Column(String(100))
+    created_at = Column(DateTime, default=datetime.utcnow)
